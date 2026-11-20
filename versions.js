@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.6.3',
+    title: 'Logoanimasjon ved trykk',
+    description: 'Et trykk på logoen spiller av introen også når redusert bevegelse er aktivert.',
+    changes: ['Med redusert bevegelse tones logoen, Areal og plan inn etter tur. Introen spilles da bare av når du trykker på logoen.']
+  },
+  {
     version: '1.6.2',
     title: 'Stabil rulleposisjon',
     description: 'Et nytt trykk på den aktive siden beholder rulleposisjonen.',

@@ -416,7 +416,10 @@ h2 .ref,h2 .cnt{letter-spacing:normal}
 
 @media(prefers-reduced-motion:reduce){
   #splash.user-requested{display:flex}
-  #splash.user-requested.ready .logo,#splash.user-requested.ready .splash-wordmark,#splash.user-requested.ready .splash-wordmark strong,#splash.user-requested.ready .splash-wordmark span{animation:none;opacity:1;transform:none}
+  /* An explicit replay uses opacity only, in logo → Areal → plan order. */
+  #splash.user-requested.ready .logo{animation:brand-word-in .3s ease both!important}
+  #splash.user-requested.ready .splash-wordmark strong{animation:brand-word-in .3s .35s ease both!important}
+  #splash.user-requested.ready .splash-wordmark span{animation:brand-word-in .3s .65s ease both!important}
 }
 
 /* Fagguider: stabil navigasjon og et tydelig lesehierarki. */
