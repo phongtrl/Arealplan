@@ -736,6 +736,7 @@ renderVersions();
 route();
 window.onhashchange = route;
 
+const standalone = matchMedia('(display-mode: standalone)');
 let splashTimer, splashRemoval;
 function closeSplash() {
   clearTimeout(splashTimer);
@@ -749,10 +750,12 @@ async function showSplash(userRequested = false) {
   clearTimeout(splashRemoval);
   $('#splash')?.remove();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion && !userRequested) return;
+  const androidAppLaunch = !userRequested && standalone.matches && /Android/.test(navigator.userAgent);
+  if (reducedMotion && !userRequested && !androidAppLaunch) return;
   const splash = document.createElement('div');
   splash.id = 'splash';
   if (userRequested) splash.classList.add('user-requested');
+  if (androidAppLaunch && reducedMotion) splash.classList.add('static-launch');
   splash.setAttribute('aria-hidden', 'true');
   splash.innerHTML = LOGO + '<p class="splash-wordmark"><strong>Areal</strong><span>plan</span></p>';
   splash.onclick = closeSplash;
@@ -796,7 +799,6 @@ $('#out').addEventListener('click', e => {
 let installPrompt = null;
 const installButton = $('#install-app');
 const installDialog = $('#install-dialog');
-const standalone = matchMedia('(display-mode: standalone)');
 function updateInstallButton() {
   const installed = standalone.matches || navigator.standalone === true;
   installButton.hidden = installed;

@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.6.4',
+    title: 'Oppstartsskjerm på Android',
+    description: 'Den installerte Android-appen viser logoen ved oppstart også med redusert bevegelse.',
+    changes: ['Oppstartsskjermen vises uten animasjon når redusert bevegelse er aktivert.']
+  },
+  {
     version: '1.6.3',
     title: 'Logoanimasjon ved trykk',
     description: 'Et trykk på logoen spiller av introen også når redusert bevegelse er aktivert.',

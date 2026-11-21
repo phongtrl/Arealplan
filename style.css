@@ -415,7 +415,10 @@ h2 .ref,h2 .cnt{letter-spacing:normal}
 .project-menu-link{display:flex;justify-content:space-between;margin-top:4px;padding:11px 10px 7px;border-top:1px solid var(--line);font-size:.72rem;color:var(--muted);text-decoration:none}
 
 @media(prefers-reduced-motion:reduce){
-  #splash.user-requested{display:flex}
+  #splash.user-requested,#splash.static-launch{display:flex}
+  #splash.static-launch.ready .logo,
+  #splash.static-launch.ready .splash-wordmark strong,
+  #splash.static-launch.ready .splash-wordmark span{animation:none;opacity:1}
   /* An explicit replay uses opacity only, in logo → Areal → plan order. */
   #splash.user-requested.ready .logo{animation:brand-word-in .3s ease both!important}
   #splash.user-requested.ready .splash-wordmark strong{animation:brand-word-in .3s .35s ease both!important}
