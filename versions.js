@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.8.1',
+    title: 'Kontakt på e-post',
+    description: 'Personvernerklæringen og vilkårene har nå en e-postadresse for spørsmål.',
+    changes: ['Spørsmål om personvern, vilkår og bruk av innholdet kan sendes til tranphongle@gmail.com.']
+  },
+  {
     version: '1.8.0',
     title: 'Personvern og vilkår',
     description: 'Egne sider som forklarer hvordan dataene dine behandles, og hvilke vilkår som gjelder.',
