@@ -37,5 +37,6 @@ function route() {
   ddb.classList.toggle('on', !!g);
   dd(false);
   window.scrollTo(0, 0);
+  $('#versions').scrollTop = 0;
   if (h === 'faq') requestAnimationFrame(() => { if (location.hash === '#faq') $('#faq-content').scrollIntoView({block: 'start'}); });
 }

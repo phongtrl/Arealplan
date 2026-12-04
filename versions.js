@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.8.2',
+    title: 'Fast vindu for versjoner',
+    description: 'Versjonssiden har samme faste vindu som veilederen.',
+    changes: ['Toppfeltet og bunnmenyen står stille, og du ruller gjennom endringsloggen inne i vinduet.']
+  },
+  {
     version: '1.8.1',
     title: 'Kontakt på e-post',
     description: 'Personvernerklæringen og vilkårene har nå en e-postadresse for spørsmål.',
