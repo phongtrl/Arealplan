@@ -42,3 +42,8 @@ Ved neste funksjonsendring: legg til en ny oppføring med økt minor-versjon (fo
 Økonomi lagres i `project.economy` (skjema 1). Beløp er heltallsøre, timer er hundredeler og reserve er basispunkter. Delte prosjekter med økonomi bruker filformatversjon 2; import støtter både 1 og 2. Eldre prosjektfiler uten økonomi er fortsatt gyldige. Ulagrede økonomiutkast beholdes i vinduet ved navigasjon og sperrer automatisk omstart ved appoppdatering til de lagres eller forkastes.
 
 Kontroller økonomiberegningene med `node tests/economy-model.test.cjs`.
+
+
+## Rettigheter
+
+Copyright © 2026 Phong Vuoc Tran. Alle rettigheter forbeholdt. Repoet er offentlig, men innholdet kan ikke kopieres, endres eller brukes uten skriftlig tillatelse. Se `LICENSE`. Skriftene i `fonts/` har egne åpne lisenser.
