@@ -1,5 +1,51 @@
-const CACHE = 'arealplan-shell-v72';
-const SHELL = ['./', 'index.html', 'style.css', 'script.js', 'select-ui.js', 'app-updates.js', 'viewport.js', 'build.js', 'team.js', 'economy-model.js', 'economy-ui.js', 'versions.js', 'data.js', 'guider.js', 'APlogo.png', 'manifest.webmanifest', 'fonts/Manrope-Variable.ttf', 'fonts/Roboto-Variable.ttf', 'icons/icon-light-180.png', 'icons/icon-light-192.png', 'icons/icon-light-512.png'];
+const CACHE = 'arealplan-shell-v73';
+// Alle filer appen trenger offline. Testes mot index.html i tests/release.test.cjs.
+const SHELL = [
+  './',
+  'index.html',
+  'css/01-foundation.css',
+  'css/02-components.css',
+  'css/03-guide-workspace.css',
+  'css/04-pages.css',
+  'css/05-economy.css',
+  'css/06-advice-overview.css',
+  'build.js',
+  'data/plan-data.js',
+  'data/guides.js',
+  'versions.js',
+  'js/core/dom.js',
+  'js/core/format.js',
+  'js/core/references.js',
+  'js/engine/advice.js',
+  'js/engine/team.js',
+  'js/economy/economy-model.js',
+  'js/state/project-schema.js',
+  'js/state/store.js',
+  'js/state/project-file.js',
+  'js/economy/economy-ui.js',
+  'js/views/scenario-panel.js',
+  'js/views/projects.js',
+  'js/views/advice.js',
+  'js/views/knowledge.js',
+  'js/views/versions.js',
+  'js/shell/theme.js',
+  'js/shell/nav.js',
+  'js/shell/router.js',
+  'js/shell/splash.js',
+  'js/shell/install.js',
+  'js/shell/layout.js',
+  'js/main.js',
+  'js/ui/select-ui.js',
+  'js/shell/app-updates.js',
+  'js/ui/viewport.js',
+  'APlogo.png',
+  'manifest.webmanifest',
+  'fonts/Manrope-Variable.ttf',
+  'fonts/Roboto-Variable.ttf',
+  'icons/icon-light-180.png',
+  'icons/icon-light-192.png',
+  'icons/icon-light-512.png'
+];
 async function readRelease() {
   const response = await fetch(new URL('release.json', self.registration.scope), {cache:'no-store'});
   if (!response.ok) throw new Error('Release metadata unavailable');

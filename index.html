@@ -8,7 +8,12 @@
 <title>Arealplan</title>
 <script>(()=>{let saved;try{saved=localStorage.getItem('theme')}catch(e){}const t=['light','dark'].includes(saved)?saved:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#171615':'#F2EFE8';document.querySelector('meta[name="color-scheme"]').content=t;})()</script>
 <link rel="preload" href="fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/01-foundation.css">
+<link rel="stylesheet" href="css/02-components.css">
+<link rel="stylesheet" href="css/03-guide-workspace.css">
+<link rel="stylesheet" href="css/04-pages.css">
+<link rel="stylesheet" href="css/05-economy.css">
+<link rel="stylesheet" href="css/06-advice-overview.css">
 <link rel="preload" href="APlogo.png" as="image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-light-180.png">
@@ -216,16 +221,35 @@
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <footer><nav class="footer-links" aria-label="Om produktet"><a href="#bruk" data-info="bruk">Hvordan bruke appen</a><a href="#om" data-info="om">Om Arealplan</a><a href="#faq" data-info="faq">FAQ</a><a href="#versjoner" data-info="versjoner">Versjoner <span id="app-version"></span></a><span>Utviklet i 2026</span></nav><p>Veiledende råd. Kontroller alltid mot gjeldende lov, forskrift og kommunens krav. Data v<span id="ver"></span></p></footer>
+<!-- Lasterekkefølgen betyr noe: se docs/ARCHITECTURE.md. Hold listen i takt med SHELL i sw.js. -->
 <script src="build.js"></script>
-<script src="data.js"></script>
-<script src="guider.js"></script>
-<script src="team.js"></script>
+<script src="data/plan-data.js"></script>
+<script src="data/guides.js"></script>
 <script src="versions.js"></script>
-<script src="economy-model.js"></script>
-<script src="economy-ui.js"></script>
-<script src="script.js"></script>
-<script src="select-ui.js"></script>
-<script src="app-updates.js"></script>
-<script src="viewport.js"></script>
+<script src="js/core/dom.js"></script>
+<script src="js/core/format.js"></script>
+<script src="js/core/references.js"></script>
+<script src="js/engine/advice.js"></script>
+<script src="js/engine/team.js"></script>
+<script src="js/economy/economy-model.js"></script>
+<script src="js/state/project-schema.js"></script>
+<script src="js/state/store.js"></script>
+<script src="js/state/project-file.js"></script>
+<script src="js/economy/economy-ui.js"></script>
+<script src="js/views/scenario-panel.js"></script>
+<script src="js/views/projects.js"></script>
+<script src="js/views/advice.js"></script>
+<script src="js/views/knowledge.js"></script>
+<script src="js/views/versions.js"></script>
+<script src="js/shell/theme.js"></script>
+<script src="js/shell/nav.js"></script>
+<script src="js/shell/router.js"></script>
+<script src="js/shell/splash.js"></script>
+<script src="js/shell/install.js"></script>
+<script src="js/shell/layout.js"></script>
+<script src="js/main.js"></script>
+<script src="js/ui/select-ui.js"></script>
+<script src="js/shell/app-updates.js"></script>
+<script src="js/ui/viewport.js"></script>
 </body>
 </html>

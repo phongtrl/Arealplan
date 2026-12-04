@@ -569,7 +569,7 @@ window.DATA = {
     ],
     [
      "NVE retningslinje 2/2011",
-     "http://publikasjoner.nve.no/retningslinjer/2011/retningslinjer2011_02.pdf"
+     "https://publikasjoner.nve.no/retningslinjer/2011/retningslinjer2011_02.pdf"
     ]
    ],
    "uker": [
@@ -592,7 +592,7 @@ window.DATA = {
     ],
     [
      "NVE retningslinje 2/2011",
-     "http://publikasjoner.nve.no/retningslinjer/2011/retningslinjer2011_02.pdf"
+     "https://publikasjoner.nve.no/retningslinjer/2011/retningslinjer2011_02.pdf"
     ]
    ],
    "uker": [

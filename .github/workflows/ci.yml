@@ -1,0 +1,33 @@
+# Kjøres på hver push og pull request. Grønn CI er kravet før noe flettes til main,
+# både for mennesker og for agenter (se AGENTS.md).
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enhetstester, datavalidering og utgivelseskonsistens
+        run: npm test
+      - name: Installer nettleser for røyktest
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Røyktest i nettleser
+        run: npm run e2e
+        env:
+          SCREENSHOTS: screenshots
+      - name: Lagre skjermbilder
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore

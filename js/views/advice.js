@@ -1,0 +1,152 @@
+// Høyre panel: den tilpassede veiledningen, sjekklister, team og fremdrift.
+const li = (i, grp) => {
+  const url = i.r ? refUrl(i.r) : null;
+  const ref = i.r ? (url ? `<a class="ref" href="${url}" target="_blank" rel="noopener">${i.r}</a>` : `<span class="ref">${i.r}</span>`) : '';
+  const gk = GK.find(([re]) => re.test(i.t)), gg = gk && G.find(x => x.id === gk[1]);
+  const lk = [...(i.l || []).map(([t, u]) => a(t, u)), ...(gg ? [`<a href="#${gg.id}">Les mer: ${gg.navn}</a>`] : [])];
+  const d = (i.w ? `<p>${i.w}</p>` : '') + (i.f ? `<p class="fall"><b>Fallgruve:</b> ${i.f}</p>` : '') +
+    (i.ex ? `<p class="exm"><b>Eksempel:</b> ${i.ex}</p>` : '') +
+    (i.utl ? `<div class="utl"><p>Utredninger som skal inngå i planforslaget</p><ul>${i.utl.map(n => { const k = GK.find(([re]) => re.test(n)), g = k && G.find(x => x.id === k[1]); return `<li>${g ? `<a href="#${g.id}">${n}</a>` : n}</li>`; }).join('')}</ul></div>` : '') +
+    (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '');
+  const key = grp + ':' + i.t;
+  const ck = `<input type="checkbox" class="ck" data-k="${key}"${ST.d[key] ? ' checked' : ''}${i.uk ? ` data-a="${i.uk[0]}" data-b="${i.uk[1]}"` : ''} aria-label="Fullført: ${i.t}">`;
+  const uk = i.uk ? `<span class="ref">${i.uk[0]}–${i.uk[1]} uker</span>` : '';
+  return `<li>${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</div>`}</li>`;
+};
+const guideFoldState = new Map();
+function foldedSection(title, items, key, initiallyOpen = false) {
+  return items.length ? `<details class="guide-fold" id="advice-${key}" data-fold="${key}"${initiallyOpen ? ' open' : ''}><summary><span class="fold-title">${title}</span><span class="fold-count">${items.length}</span></summary><div class="fold-content"><ul>${items.join('')}</ul></div></details>` : '';
+}
+const sec = (h, items, tag = 'ul', cnt, id) => items.length ? `<h2${id ? ` id="advice-${id}"` : ''}>${h}${cnt ? '<span class="cnt"></span>' : ''}</h2><${tag}>${items.join('')}</${tag}>` : '';
+
+function renderTeam(plan) {
+  const team = window.recommendTeam(plan, S.sel, S.akt);
+  const project = cur();
+  const rows = roles => roles.map(role => `<li class="team-role"><div class="team-role-heading"><b>${esc(role.name)}</b><span class="team-count">${esc(role.count)}</span></div><p>${esc(role.task)}</p><p class="team-when"><span>Involveres</span> ${esc(role.when)}</p>${role.triggers?.length ? `<p class="team-trigger">Basert på: ${role.triggers.map(id => esc(D.faktorer.find(f => f.id === id).navn)).join(', ')}</p>` : ''}</li>`).join('');
+  const context = S.akt === 'kommune' ? 'For kommunen: skill mellom rollen som planmyndighet og eventuelt eget planarbeid. Avklar saksbehandler, interne sektorer og politiske beslutningspunkter.' : S.akt === 'utbygger' ? 'For forslagsstiller: utpek en prosjekteier som godkjenner rammer og beslutninger, og avklar grensesnittet mot kommunen.' : S.akt === 'konsulent' ? 'For konsulentteamet: avklar mandat og leveranser med oppdragsgiver. Oppdragsgiver og kommunen inngår normalt ikke i bemanningen til konsulentteamet.' : 'Avklar hvem som er prosjekteier, forslagsstiller og kommunens kontaktperson før oppstart.';
+  return `<details class="team-plan guide-fold" id="advice-team" data-fold="team"><summary><span class="fold-title">Anbefalt team</span><small>${team.min}–${team.max} i kjerneteamet + fagressurser</small></summary><div class="fold-content"><p class="eyebrow">Ressursplanlegging</p><div class="team-overview"><strong>${team.min}–${team.max}</strong><span>personer i kjerneteamet<br><small>+ fagressurser etter behov</small></span></div><p>${esc(team.explanation)}</p><p class="team-basis">Et planleggingsanslag basert på plantype og valgene dine, ikke et bemanningskrav. Antall gjelder personer gjennom prosjektet, ikke årsverk eller samtidig fulltidsbemanning. Avklar omfang og timebudsjett før bestilling.</p>${project?.info?.leder ? `<p class="team-leader">Registrert prosjektleder: <b>${esc(project.info.leder)}</b></p>` : ''}<details open><summary>Kjerneteam <span class="team-detail-note">roller og ansvar</span></summary><p class="team-note">Én person kan dekke flere roller ved riktig kompetanse. Kvalitetssikring bør utføres av en annen enn forfatteren. Rolleantallene skal derfor ikke summeres direkte.</p><ul class="team-roles">${rows(team.core)}</ul></details><details><summary>Fagressurser <span class="team-detail-note">${team.specialists.length} anbefalte fagroller</span></summary>${team.specialists.length ? `<p class="team-note">Kobles inn for avgrensede leveranser. Roller kan kombineres der kompetansen dekker behovet; antallene skal ikke summeres ukritisk.</p><ul class="team-roles">${rows(team.specialists)}</ul>` : '<p class="team-note">Ingen ekstra fagroller er foreslått ut fra valgene ennå. Avklar fagbehov i oppstartsmøtet; ingen valgte stedsforhold betyr ikke at området er uten risiko.</p>'}</details><details><summary>Samordning og beslutninger</summary><p class="team-note">${context}</p><ul class="team-management"><li><b>Fordel tverrgående ansvar:</b> ROS, medvirkning, barn og unge, klima og universell utforming må ha en navngitt ansvarlig i teamet. Bruk fagstøtte ved behov.</li><li><b>Før oppstart:</b> avtal ansvarlig, leveranse, timebudsjett og frist for hver fagressurs.</li><li><b>Ved milepæler:</b> følg opp fremdrift, økonomi, avhengigheter og beslutninger. Samordne fag før høring og innsending.</li></ul></details></div></details>`;
+}
+
+// Siste beregnede veiledning. Brukes av fremdriftsvisningen uten å regne alt på nytt.
+let currentAdvice = null;
+
+// Seksjonene i veiledningen, i visningsrekkefølge. Navigasjonen viser bare de som finnes.
+const ADVICE_SECTIONS = [
+  ['oversikt', 'Oversikt'], ['scenario', 'Varsler'], ['prosess', 'Prosess'], ['utredninger', 'Utredninger'],
+  ['innhold', 'Planforslag'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
+];
+
+function renderOverview(advice) {
+  const { total, studies, alerts, steps, longest } = advice;
+  const bars = steps.map(x => `<i style="flex:${x.uk[1]}" title="${esc(x.t)}: ${x.uk[0]}–${x.uk[1]} uker"></i>`).join('');
+  const tile = (label, value, note, id = '') => `<div class="ov-tile"${id ? ` data-ov="${id}"` : ''}><span class="ov-label">${label}</span><strong class="ov-value">${value}</strong><small class="ov-note">${note}</small></div>`;
+  return `<section class="advice-overview" id="advice-oversikt" aria-label="Oversikt">` +
+    `<div class="ov-tiles">` +
+      tile('Tid til vedtak', fmtT(total[0], total[1]), `${total[0]}–${total[1]} uker, grovt anslag`) +
+      tile('Fremdrift', '<span id="ov-pct">0 %</span>', '<span id="ov-count"></span>', 'progress') +
+      tile('Utredninger', String(studies.length), 'inkludert faste tema') +
+      tile('Varsler', String(alerts.length), alerts.length ? 'krever avklaring tidlig' : 'ingen særskilte funnet', alerts.length ? 'warn' : '') +
+    `</div>` +
+    `<div class="prog"><div class="bar"><i id="pbar"></i></div><p id="ptxt"></p><button id="nullstill" class="link">Nullstill avkryssing</button></div>` +
+    `<div class="tlbox"><p><b>Tidslinje per prosessteg</b> (${total[0]}–${total[1]} uker til vedtak)</p><div class="tlbar">${bars}</div><p id="rest"></p>` +
+    (longest ? `<p>Lengste utredning i dette scenarioet: <b>${esc(longest.navn)}</b> (+${longest.uker[0]}–${longest.uker[1]} uker).</p>` : '') +
+    `<p>Grovt anslag. Utredningene antas å løpe parallelt, og den lengste styrer. Faktisk tid avhenger av kommunens kapasitet, kvaliteten på underlaget og eventuelle innsigelser.</p></div>` +
+    `</section>`;
+}
+
+function renderSectionNav() {
+  const present = ADVICE_SECTIONS.filter(([id]) => document.getElementById('advice-' + id));
+  return `<nav class="advice-sections" aria-label="Hopp til en del av veiledningen">${present.map(([id, label]) => `<button type="button" data-section="${id}">${label}</button>`).join('')}</nav>`;
+}
+
+function renderWorkOrder(plan) {
+  return `<details class="guide-fold work-order" data-fold="rekkefolge"><summary><span class="fold-title">Hva gjør du først?</span><small>Arbeidsrekkefølge og parallelle oppgaver</small></summary><div class="fold-content">
+      <p>Utredninger og plandokumenter utvikles delvis parallelt. Listene nedenfor er sjekklister, ikke en fast arbeidsrekkefølge.</p>
+      <ol>
+        <li><b>Innhent kunnskap og innspill.</b> Start medvirkning tidlig, og avklar barn og unges interesser før løsningen låses. Medvirkning fortsetter gjennom planarbeidet.</li>
+        <li><b>Avklar risiko og stedets forutsetninger.</b> Start ROS, klima- og overvannsvurderinger tidlig. Kartlegg også behov for universell utforming. Gjør relevante fagutredninger parallelt.</li>
+        <li><b>Prøv ut løsninger.</b> Bruk skisser og, der det er relevant, illustrasjonsplan og snitt. Juster arealbruk, terreng, adkomst og utearealer ut fra utredninger og innspill.</li>
+        <li><b>Utarbeid plankart og bestemmelser sammen.</b> Sikre nødvendige tiltak og rekkefølgekrav i de bindende plandokumentene.</li>
+        <li><b>Ferdigstill og kontroller helheten.</b> ${plan.id === 'endring' ? 'Oppdater begrunnelsen og vurderingen av virkninger for endringen.' : 'Skriv planbeskrivelsen underveis, og ferdigstill den når løsningen er avklart.'} Oppdater ROS slik at den gjelder forslaget som sendes inn.</li>
+      </ol>
+      <p class="work-order-note"><b>Hvorfor står ROS begge steder?</b> Det er samme analyse: Den starter som utredning og oppdateres til et dokument som følger planforslaget. Avkryssingene skiller mellom gjennomført utredning og ferdig dokument i planforslaget.</p>
+      <p class="work-order-note">Illustrasjoner forklarer løsningen. Bindende krav må sikres i plankart og bestemmelser. Omfanget av arbeidet tilpasses plantype og tiltak.</p>
+    </div></details>`;
+}
+
+function render() {
+  const out = $('#out');
+  const project = cur();
+  out.dataset.projectStatus = project?.info?.status || '';
+  renderProjectPicker();
+  const advice = currentAdvice = AdviceEngine.build(D, { plan: S.plan, akt: S.akt, sel: S.sel });
+  if (!advice) { out.innerHTML = (project ? projectHeading(project, null) : '') + '<p class="hint">Velg plantype for å få råd. Legg til formål og stedsforhold for et mer treffsikkert scenario.</p>'; return; }
+  const { plan: p, actor, factors, alerts, checklist, docs } = advice;
+  const signal = alerts.map(x => x.kind === 'ku' ? `<li class="alert"><b>${x.text}</b><span class="ref">${x.ref}</span></li>` : `<li class="alert">${x.text}</li>`);
+  const risiko = [
+    ...factors.map(x => `<li><b>${x.navn}:</b> ${x.risiko}</li>`),
+    ...(actor ? [`<li><b>Som ${actor.navn.toLowerCase()}:</b> ${actor.tips}</li>`] : [])
+  ];
+  out.innerHTML =
+    (project ? projectHeading(project, p) : `<h2>${p.navn}<span class="ref">${p.r}</span></h2>`) + `<p class="sub">${p.beskrivelse}</p>${project ? `<p class="project-plan-ref">${esc(p.r)}</p>` : ''}` +
+    renderOverview(advice) +
+    `<div class="advice-toolbar"><button id="alle" class="link">Åpne alle</button></div>` +
+    foldedSection('Gjenkjent scenario', signal, 'scenario', true) +
+    sec('Anbefalt prosess', checklist.steg.map(x => li(x, 'steg')), 'ol', 1, 'prosess') +
+    renderWorkOrder(p) +
+    sec('Utredninger og tema', checklist.utr.map(x => li(x, 'utr')), 'ul', 1, 'utredninger') +
+    sec('Innhold i planforslaget', checklist.inn.map(x => li(x, 'inn')), 'ul', 1, 'innhold') +
+    renderTeam(p) +
+    foldedSection('Risiko og fallgruver', risiko, 'risiko') +
+    foldedSection('Veiledere og eksempeldokumenter', docs.map(x => `<li><div class="row">${a(x.t, x.u)}<span class="ref">${x.k}</span></div></li>`), 'ressurser');
+  $('#advice-oversikt').insertAdjacentHTML('afterend', renderSectionNav());
+  wireToggle();
+  updateProgress();
+}
+
+function updateProgress() {
+  if (!currentAdvice || !$('#pbar')) return;
+  const prog = AdviceEngine.progress(currentAdvice, ST.d);
+  $('#pbar').style.width = prog.pct + '%';
+  $('#ptxt').textContent = `${prog.checked} av ${prog.total} punkter fullført (${prog.pct} %)` + (ST.t ? `. Sist oppdatert ${new Date(ST.t).toLocaleDateString('nb-NO')}.` : '');
+  $('#ov-pct').textContent = prog.pct + ' %';
+  $('#ov-count').textContent = `${prog.checked} av ${prog.total} punkter`;
+  document.querySelectorAll('#out h2 .cnt').forEach(c => {
+    const b = [...c.closest('h2').nextElementSibling.querySelectorAll('.ck')];
+    c.textContent = `${b.filter(x => x.checked).length}/${b.length}`;
+  });
+  $('#rest').textContent = prog.stepsLeft ? `Gjenstår ca. ${fmtT(prog.remaining[0], prog.remaining[1])} etter avkryssede steg.` : 'Alle prosesstegene er fullført.';
+}
+
+function wireToggle() {
+  const b = $('#alle'), ds = [...document.querySelectorAll('#out details')];
+  const prefix = (P.aktiv || 'scenario') + ':' + S.plan + ':';
+  ds.filter(detail => detail.matches('.guide-fold')).forEach(detail => {
+    // Nye scenariovarsler skal vises, selv om en tidligere varselliste var lukket.
+    const key = prefix + detail.dataset.fold + (detail.dataset.fold === 'scenario' ? ':' + detail.textContent : '');
+    if (guideFoldState.has(key)) detail.open = guideFoldState.get(key);
+    detail.addEventListener('toggle', () => guideFoldState.set(key, detail.open));
+  });
+  const update = () => { b.textContent = ds.some(detail => !detail.open) ? 'Åpne alle' : 'Lukk alle'; };
+  b.onclick = () => {
+    const open = ds.some(detail => !detail.open);
+    ds.forEach(detail => { detail.open = open; });
+    update();
+  };
+  ds.forEach(detail => detail.addEventListener('toggle', update));
+  update();
+}
+$('#out').addEventListener('change', e => {
+  const c = e.target.closest('.ck'); if (!c) return;
+  if (c.checked) ST.d[c.dataset.k] = 1; else delete ST.d[c.dataset.k];
+  ST.t = new Date().toISOString(); psave(1); updateProgress();
+});
+$('#out').addEventListener('click', e => {
+  if (e.target.id === 'nullstill') { ST = { d: {}, t: null }; psave(1); render(); return; }
+  const jump = e.target.closest('.advice-sections [data-section]');
+  if (!jump) return;
+  const target = document.getElementById('advice-' + jump.dataset.section);
+  if (!target) return;
+  if (target.matches('details') && !target.open) target.open = true;
+  target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+});
