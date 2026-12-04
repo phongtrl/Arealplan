@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.8.4',
+    title: 'Lys modus som standard',
+    description: 'Appen starter alltid i lys modus.',
+    changes: ['Appen starter i lys modus, også når enheten bruker mørk modus. Velger du mørk modus med knappen, huskes valget.']
+  },
+  {
     version: '1.8.3',
     title: 'Personvern ved innlogging',
     description: 'Personvernerklæringen og vilkårene beskriver innlogging med engangskode.',
