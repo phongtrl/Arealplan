@@ -1,6 +1,12 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.8.3',
+    title: 'Personvern ved innlogging',
+    description: 'Personvernerklæringen og vilkårene beskriver innlogging med engangskode.',
+    changes: ['Personvernerklæringen forklarer hva som behandles når du logger inn med engangskode, og at appen nå leveres fra Cloudflare.', 'Vilkårene sier at tilgang krever godkjenning og er personlig.']
+  },
+  {
     version: '1.8.2',
     title: 'Fast vindu for versjoner',
     description: 'Versjonssiden har samme faste vindu som veilederen.',
