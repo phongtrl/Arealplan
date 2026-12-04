@@ -1,0 +1,10 @@
+// Publisering på Cloudflare (Workers med statiske filer). Ingen serverkode: Cloudflare
+// leverer bare filene i repoet. Filer som ikke skal publiseres står i .assetsignore.
+{
+  "name": "arealplan",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "none"
+  }
+}
