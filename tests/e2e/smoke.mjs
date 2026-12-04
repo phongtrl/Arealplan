@@ -92,6 +92,14 @@ const stored = await pg.evaluate(() => JSON.parse(localStorage.getItem('a101:pro
 check(stored.liste[0].info.kommune === 'Trondheim' && stored.liste[0].sel.length === 2, 'Prosjektdata er uendret etter lagring');
 await ctx.close();
 
+// Versjoner: fast vindu med rulling inne i kortet.
+for (const width of [1400, 390]) {
+  pg = await page('#versjoner', width);
+  const layout = await pg.evaluate(() => { const v = document.querySelector('#versions'); return { page: document.documentElement.scrollHeight <= innerHeight + 1, inner: v.scrollHeight > v.clientHeight, footer: document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight + 1 }; });
+  check(layout.page && layout.inner && layout.footer, `Versjoner holder fast vindu og ruller innvendig (${width}px)`);
+  await pg.close();
+}
+
 // Mobil
 pg = await page('#veileder', 390);
 check(await pg.locator('#show-advice').isVisible(), 'Mobil viser fanene Prosjektvalg og Veiledning');
