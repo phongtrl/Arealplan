@@ -1,0 +1,16 @@
+# Filer som ikke skal publiseres på Cloudflare. Appen trenger bare filene i SHELL i sw.js.
+.git
+.github
+.gitignore
+.gitattributes
+.assetsignore
+node_modules
+tests
+scripts
+docs
+screenshots
+wrangler.jsonc
+package.json
+package-lock.json
+AGENTS.md
+README.md
