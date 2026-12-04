@@ -1,6 +1,16 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.8.0',
+    title: 'Personvern og vilkår',
+    description: 'Egne sider som forklarer hvordan dataene dine behandles, og hvilke vilkår som gjelder.',
+    changes: [
+      'Ny side om personvern: prosjektene lagres bare på din enhet, og appen bruker ingen sporing.',
+      'Ny side med bruksvilkår.',
+      'Bunnmenyen viser hvem som har rettighetene til appen.'
+    ]
+  },
+  {
     version: '1.7.0',
     title: 'Tydeligere veiledning',
     description: 'Veiledningen starter med en oversikt og har en meny for å hoppe mellom delene.',
