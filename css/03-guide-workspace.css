@@ -1,0 +1,265 @@
+/* Veilederen: scenariovalg, paneler, mobilsider, prosjektvelger, fagguider, team og prosjektidentitet.
+   Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
+/* Strukturert scenariovalg */
+#ctrl{padding:0}
+#ctrl .ctrl-heading{padding:24px 24px 20px}
+#ctrl .ctrl-heading h2{margin:5px 0 8px;font:450 1.45rem/1.3 var(--heading);letter-spacing:-.035em;text-transform:none;color:var(--ink)}
+#ctrl .ctrl-heading p:not(.eyebrow){margin:0;font-size:.86rem;line-height:1.5;color:var(--muted)}
+#ctrl .proj{margin:0 24px 20px;padding:16px;background:var(--page);border:1px solid var(--line);border-radius:var(--r-sm)}
+#ctrl .proj label{display:block;color:var(--muted)}
+.scenario-groups{border-top:1px solid var(--line)}
+.scenario-group{border-bottom:1px solid var(--line)}
+.scenario-group>summary{display:flex;align-items:flex-start;gap:12px;padding:18px 44px 18px 24px;min-height:78px}
+.scenario-group>summary:hover{background:var(--hover)}
+.scenario-group>summary::before{left:auto;right:25px;top:27px;transform:rotate(45deg)}
+.scenario-group[open]>summary::before{transform:rotate(225deg)}
+.step-number{display:grid;place-items:center;flex:0 0 26px;height:26px;margin-top:1px;border:1px solid var(--line);border-radius:50%;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.has-selection .step-number{color:var(--ok);border-color:var(--tint-line);background:var(--tint-bg)}
+.group-title{min-width:0;font-size:.94rem;font-weight:600}
+.group-title small{display:block;margin-top:3px;font-size:.78rem;font-weight:400;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.has-selection .group-title small{color:var(--ok)}
+.group-body{padding:0 24px 20px}
+#ctrl .choice-hint{margin:0 0 10px;padding:0;font-size:.76rem;color:var(--muted)}
+#ctrl .seg{gap:6px}
+#ctrl .seg button{min-height:44px;padding-top:11px;padding-bottom:11px;font-size:.84rem}
+#ctrl .seg button::before{top:14px}
+.scenario-examples{padding:20px 24px 24px}
+.scenario-examples label{display:block;margin-bottom:8px;font-size:.8rem;font-weight:600}
+#eks{width:100%;min-height:44px;padding:10px 30px 10px 12px;background:var(--page);border:1px solid var(--line-strong);border-radius:var(--r-sm);font-size:.84rem;cursor:pointer}
+#eks-hint{margin:8px 0 0;font-size:.76rem;line-height:1.5;color:var(--muted)}
+@media(min-width:56rem){#veileder{grid-template-columns:23rem minmax(0,1fr)}}
+#veileder>section{min-width:0}
+#ctrl select{max-width:100%;min-width:0}
+@media(max-width:44rem){#out .ref{white-space:normal;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}}
+
+/* Faste paneler med uavhengig rulling */
+body:has(#veileder:not([hidden])){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body:has(#veileder:not([hidden]))>.topbar{flex-shrink:0}
+#veileder{width:100%;flex:1;min-height:0;margin-top:20px;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px;overflow:hidden}
+.scenario-pages>#ctrl,.scenario-pages>#out{position:static;height:100%;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+body:has(#veileder:not([hidden]))>footer{width:100%;flex-shrink:0;margin-top:12px;margin-bottom:12px;font-size:.72rem}
+@media(min-width:56rem){#veileder{grid-template-rows:minmax(0,1fr);align-items:stretch;gap:20px}}
+
+/* Arbeidsrekkefølge før sjekklistene */
+.work-order{margin:24px 0;padding:18px 20px;background:var(--tint-bg);border:1px solid var(--tint-line);border-radius:var(--radius)}
+.work-order h3{margin:0 0 8px;font-size:1.2rem}
+.work-order p{margin:8px 0;font-size:.86rem;line-height:1.6}
+.work-order ol{margin:14px 0;padding-left:1.4rem;font-size:.86rem}
+.work-order li{margin:10px 0;padding-left:4px}
+.work-order li::marker{color:var(--ok);font-weight:600}
+.work-order .work-order-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--tint-line)}
+
+/* Enkel prosjektvelger */
+#ctrl .proj{padding:0;background:transparent;border:0;border-radius:0}
+#ctrl .proj label{margin-bottom:8px;font-size:.68rem;letter-spacing:.06em}
+.project-select{position:relative}
+.project-select::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#pvelg{display:block;appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:12px 40px 12px 14px;font-size:.86rem;font-weight:500;line-height:1.4;text-overflow:ellipsis;background:var(--card);border:1px solid var(--line);border-radius:10px;transition:border-color .18s,box-shadow .18s,background .18s}
+#pvelg:hover{background:var(--hover);border-color:var(--line-strong)}
+#pvelg:focus{outline:none;border-color:var(--wood);box-shadow:0 0 0 3px color-mix(in srgb,var(--wood) 16%,transparent)}
+#ctrl .proj .plink{margin-top:9px;font-size:.76rem;font-weight:400}
+@media(forced-colors:active){#pvelg{appearance:auto}.project-select::after{display:none}}
+.install-app{align-self:center;gap:7px;min-height:44px;padding:8px;color:var(--muted);white-space:nowrap;font-size:.75rem;font-weight:400;background:transparent;border:0;border-radius:var(--r-sm)}
+.install-app svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.install-app:hover{color:var(--ink);background:var(--hover)}
+#install-dialog{width:min(480px,calc(100% - 32px));overflow-y:auto}
+.install-content{padding:24px}
+.install-content h2{margin:0 0 12px;font-size:1.5rem}
+.install-content h3{margin:20px 0 8px;font:600 .9rem var(--sans)}
+.install-content p,.install-content li{font-size:.88rem}
+.install-content .install-note{margin-top:20px;color:var(--muted);font-size:.76rem}
+.install-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+@media(max-width:44rem){.tb{gap:0 6px}.install-app{width:44px;padding:0}.install-app span{display:none}}
+
+/* Rolig, moderne tittelhierarki */
+#out>h2:first-child{font-weight:450;letter-spacing:-.045em;line-height:1.25}
+#out>h2:not(:first-child),#guide h3{font-family:var(--serif);font-weight:400;letter-spacing:normal;line-height:1.6}
+.pc-navn{font-weight:500;letter-spacing:-.025em}
+.work-order h3{font-family:var(--serif);font-weight:400;letter-spacing:normal}
+h2 .ref,h2 .cnt{letter-spacing:normal}
+#out h2,#guide h2,.ctrl-heading h2{overflow-wrap:anywhere}
+
+/* Behold den opprinnelige skriften i sjekklistene og forklaringene. */
+#out>ul,#out>ol,.work-order p,.work-order ol{font-family:var(--sans);letter-spacing:normal}
+
+/* På mobil får scenario og råd hver sin side. */
+.mobile-pages{display:none}
+.scenario-pages{display:contents}
+@media(max-width:55.999rem){
+  #veileder{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .mobile-pages{display:block;flex-shrink:0}
+  .mobile-page-buttons{display:flex;gap:4px;padding:4px;background:var(--hover);border:1px solid var(--line);border-radius:12px}
+  .mobile-page-buttons button{flex:1;min-height:42px;border-color:transparent;background:transparent;color:var(--muted)}
+  .mobile-page-buttons button[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 2px 5px var(--shadow)}
+  .mobile-pages p{margin:5px 0 0;text-align:center;font-size:.68rem;color:var(--muted)}
+  .scenario-pages{display:flex;flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:var(--radius)}
+  .scenario-pages::-webkit-scrollbar{display:none}
+  .scenario-pages>#ctrl,.scenario-pages>#out{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-gutter:auto}
+  body:has(#veileder:not([hidden]))>footer{margin-top:8px;margin-bottom:8px;font-size:.65rem}
+}
+
+.scenario-save{margin:20px 24px 0;padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.scenario-save-heading{display:flex;align-items:center;gap:9px;font-size:.85rem;font-weight:500;letter-spacing:-.01em}
+.scenario-save svg{flex-shrink:0;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.scenario-save-heading>svg{color:var(--wood)}
+.scenario-save p{margin:7px 0 14px;font-size:.77rem;line-height:1.55;color:var(--muted);max-width:30ch}
+#save-scenario{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:44px;padding:10px 14px;font-size:.8rem;font-weight:500;background:transparent;border:1px solid var(--line-strong);border-radius:7px;transition:background .18s,border-color .18s,color .18s}
+#save-scenario>svg{width:16px;height:16px;color:var(--muted);transition:transform .18s var(--ease),color .18s}
+#save-scenario:hover:not(:disabled){background:var(--tint-bg);border-color:var(--tint-line)}
+#save-scenario:hover:not(:disabled)>svg{transform:translateX(3px);color:var(--ink)}
+#save-scenario:disabled{color:var(--muted);border-color:var(--line);cursor:not-allowed;opacity:.65}
+#save-scenario:disabled:hover{background:transparent}
+.scenario-project-summary{margin:0;padding:12px 14px;background:var(--tint-bg);border:1px solid var(--tint-line);border-radius:var(--r-sm);font-size:.82rem;line-height:1.6}
+
+/* Én myk markering som glir mellom titlene. */
+@media(max-width:55.999rem){
+  .mobile-page-buttons{position:relative;isolation:isolate}
+  .mobile-page-buttons::before{content:"";position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc(50% - 6px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 2px 5px var(--shadow);transform:translateX(var(--indicator-x,0px)) scaleX(var(--indicator-stretch,1));pointer-events:none}
+  .mobile-page-buttons button{position:relative;transition:color .25s ease}
+  .mobile-page-buttons button[aria-pressed=true],.mobile-page-buttons button:hover{background:transparent;border-color:transparent;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){.mobile-page-buttons::before{transform:translateX(var(--indicator-x,0px))}}
+
+.desktop-guide-tools{display:none}
+@media(min-width:56rem){
+  #veileder{grid-template-rows:auto minmax(0,1fr);row-gap:10px;grid-template-columns:23rem minmax(0,1fr);transition:grid-template-columns .4s var(--ease),column-gap .4s var(--ease)}
+  .desktop-guide-tools{display:flex;grid-column:1/-1;justify-content:flex-start}
+  #toggle-project-choices{gap:8px;min-height:36px;padding:6px 9px;font-size:.76rem;font-weight:400;color:var(--muted);border-color:transparent}
+  #toggle-project-choices:hover{color:var(--ink)}
+  #toggle-project-choices svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  #veileder.choices-collapsed{grid-template-columns:0rem minmax(0,1fr);column-gap:0}
+  .scenario-pages>#ctrl{grid-column:1;grid-row:2;width:auto;overflow-x:hidden;clip-path:inset(0);opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s}
+  .ctrl-content{width:calc(23rem - 2px)}
+  .scenario-pages>#out{grid-column:2;grid-row:2}
+  #veileder.choices-collapsed #ctrl{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility 0s .4s}
+  .panel-arrow{transform-origin:14.5px 12px;transition:transform .3s var(--ease)}
+  #toggle-project-choices[aria-expanded=false] .panel-arrow{transform:rotate(180deg)}
+  .scenario-pages>#ctrl,.scenario-pages>#out{min-width:0}
+}
+
+@media(min-width:56rem) and (prefers-reduced-motion:reduce){#veileder,.scenario-pages>#ctrl,#veileder.choices-collapsed #ctrl,.panel-arrow{transition:none}}
+
+/* Prosjektvelger med en rolig, samlet meny. */
+#ctrl .proj>.eyebrow{display:block;margin-bottom:8px;color:var(--muted)}
+.project-select::after{display:none}
+#project-picker{display:flex;justify-content:flex-start;gap:12px;width:100%;min-height:68px;padding:13px 14px;text-align:left;background:var(--page);border:1px solid var(--line);border-radius:10px}
+#project-picker:hover,#project-picker[aria-expanded=true]{background:var(--hover);border-color:var(--line-strong)}
+.project-picker-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;color:var(--wood);border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#project-picker svg,.project-menu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.project-picker-copy{display:grid;gap:3px;min-width:0;flex:1}
+#project-picker-name{font-size:.86rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-picker-copy small{font-size:.7rem;line-height:1.4;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#project-picker .project-picker-chevron{flex-shrink:0;color:var(--muted);transition:transform .22s var(--ease)}
+#project-picker[aria-expanded=true] .project-picker-chevron{transform:rotate(180deg)}
+.project-menu{position:relative;margin-top:7px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px -16px var(--shadow);animation:menu-in .2s var(--ease)}
+#project-options{max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#project-options button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px;text-align:left;border:1px solid transparent;border-radius:6px;font-weight:400}
+#project-options button>span{min-width:0}
+.project-option-name{display:block;font-size:.82rem;overflow-wrap:anywhere}
+#project-options small{display:block;margin-top:3px;font-size:.69rem;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+#project-options button[aria-selected=true]{background:var(--tint-bg)}
+#project-options button>svg{flex-shrink:0;color:var(--ok);visibility:hidden}
+#project-options button[aria-selected=true]>svg{visibility:visible}
+#project-options button:focus-visible{outline:2px solid var(--wood);outline-offset:-2px}
+.project-menu-link{display:flex;justify-content:space-between;margin-top:4px;padding:11px 10px 7px;border-top:1px solid var(--line);font-size:.72rem;color:var(--muted);text-decoration:none}
+
+@media(prefers-reduced-motion:reduce){
+  #splash.user-requested,#splash.static-launch{display:flex}
+  #splash.static-launch.ready .logo,
+  #splash.static-launch.ready .splash-wordmark strong,
+  #splash.static-launch.ready .splash-wordmark span{animation:none;opacity:1}
+  /* An explicit replay uses opacity only, in logo → Areal → plan order. */
+  #splash.user-requested.ready .logo{animation:brand-word-in .3s ease both!important}
+  #splash.user-requested.ready .splash-wordmark strong{animation:brand-word-in .3s .35s ease both!important}
+  #splash.user-requested.ready .splash-wordmark span{animation:brand-word-in .3s .65s ease both!important}
+}
+
+/* Fagguider: stabil navigasjon og et tydelig lesehierarki. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#guide{min-width:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.95rem;line-height:1.75}
+#guide .guide-eyebrow{margin:0 0 12px;color:var(--wood);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+#guide h2{font-family:var(--heading);font-weight:450;font-size:clamp(1.5rem,5.6vw,2.2rem);line-height:1.25;letter-spacing:-.035em;overflow-wrap:normal;word-break:normal;hyphens:manual}
+#guide h3{margin:30px 0 12px;font-family:var(--heading);font-size:1rem;font-weight:600;letter-spacing:-.02em;line-height:1.45}
+#guide .lead{font-size:1rem;line-height:1.75;color:var(--ink)}
+#guide dt{font-size:.9rem;font-weight:600;margin-top:20px}
+#guide dd{margin-top:5px;line-height:1.7}
+#guide li{margin:10px 0;padding-left:3px}
+#guide .refs .ref{white-space:normal;overflow-wrap:anywhere}
+#guide .lenker a{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:55.999rem){
+  .tb{flex-wrap:wrap;gap:0 6px}
+  .brand{flex:1;min-width:0;min-height:54px}
+  .tabs{order:3;flex:0 0 100%;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0;margin:0;min-width:0}
+  .tabs>a,.dd>button{justify-content:center;min-width:0;min-height:44px;padding:0 8px;font-size:.79rem}
+  .dd{min-width:0;justify-content:flex-end}
+  .dd>button{width:100%}
+  .dd>button::after{flex-shrink:0;margin-left:7px}
+  .dd .menu{left:auto;right:0;min-width:min(280px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+  .dd .menu a{white-space:normal;overflow-wrap:anywhere}
+  #guide{margin-top:20px;padding:24px 20px}
+}
+
+/* Bemanning og rolleavklaring */
+.team-plan{margin:26px 0;padding:20px;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}
+.team-plan>h2{margin:4px 0 16px;font:500 1.3rem/1.3 var(--heading);letter-spacing:-.025em}
+.team-plan p{margin:10px 0;font-size:.84rem;line-height:1.65}
+.team-overview{display:flex;align-items:center;gap:14px}
+.team-overview>strong{font:450 2.5rem/1.1 var(--heading);letter-spacing:-.05em;color:var(--ok);white-space:nowrap}
+.team-overview>span{font-size:.83rem;line-height:1.5}
+.team-overview small,.team-basis{color:var(--muted)}
+.team-plan .team-basis{font-size:.74rem}
+.team-plan>details{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.team-plan summary{font-size:.86rem;font-weight:500}
+.team-detail-note{font-size:.72rem;font-weight:400;color:var(--muted);margin-left:6px}
+.team-plan .team-note{padding-left:0;font-size:.77rem;color:var(--muted)}
+.team-roles{padding:0;list-style:none}
+.team-roles .team-role{margin:0;padding:15px 0;border-bottom:1px solid var(--line)}
+.team-roles .team-role:last-child{border-bottom:0;padding-bottom:0}
+.team-role-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.83rem}
+.team-role-heading b{font-weight:550;overflow-wrap:anywhere}
+.team-count{flex-shrink:0;font-size:.72rem;color:var(--ok);white-space:nowrap}
+.team-plan .team-role p{padding:0;margin:6px 0;font-size:.78rem}
+.team-plan .team-when{color:var(--muted)}
+.team-when>span{font-weight:500;color:var(--ink);margin-right:5px}
+.team-plan .team-trigger{font-size:.7rem;color:var(--wood)}
+.team-management{font-size:.78rem;line-height:1.65}
+@media(max-width:44rem){.team-plan{padding:16px}.team-role-heading{flex-wrap:wrap;gap:4px 12px}.team-detail-note{display:block;margin:3px 0 0}}
+
+/* Prosjektidentitet og status følger valgt prosjekt. */
+[data-project-status],.badge[data-s]{--status-color:var(--muted)}
+[data-project-status="Tilbud"],.badge[data-s="Tilbud"]{--status-color:#52728F}
+[data-project-status="Planlegging"],.badge[data-s="Planlegging"]{--status-color:#8C7450}
+[data-project-status="Pågår"],.badge[data-s="Pågår"]{--status-color:#4F7358}
+[data-project-status="På vent"],.badge[data-s="På vent"]{--status-color:#A57232}
+[data-project-status="Avsluttet"],.badge[data-s="Avsluttet"]{--status-color:#A9503F}
+:root[data-theme=dark] [data-project-status="Tilbud"],:root[data-theme=dark] .badge[data-s="Tilbud"]{--status-color:#9FBDD5}
+:root[data-theme=dark] [data-project-status="Planlegging"],:root[data-theme=dark] .badge[data-s="Planlegging"]{--status-color:#C9B38D}
+:root[data-theme=dark] [data-project-status="Pågår"],:root[data-theme=dark] .badge[data-s="Pågår"]{--status-color:#A7C4A4}
+:root[data-theme=dark] [data-project-status="På vent"],:root[data-theme=dark] .badge[data-s="På vent"]{--status-color:#DBB077}
+:root[data-theme=dark] [data-project-status="Avsluttet"],:root[data-theme=dark] .badge[data-s="Avsluttet"]{--status-color:#D98B74}
+.badge[data-s]{color:var(--status-color);background:color-mix(in srgb,var(--status-color) 10%,var(--card));border-color:color-mix(in srgb,var(--status-color) 32%,var(--line))}
+.badge[data-s]::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:6px}
+.project-stamps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 14px}
+.project-stamp{max-width:100%;padding:3px 9px;font:400 .72rem/1.5 var(--sans);color:var(--muted);background:var(--hover);border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+#out[data-project-status]:not([data-project-status=""]){border-top:3px solid var(--status-color)}
+#out .project-main-title{padding-left:13px;border-left:3px solid var(--status-color)}
+.project-plan-ref{margin:8px 0 0;font-size:.73rem;color:var(--muted)}
+.pcard[data-project-status]:not([data-project-status=""]){border-top:3px solid var(--status-color)}
+.pcard .project-stamps{margin:4px 0 6px}
+#project-picker[data-project-status]:not([data-project-status=""]){border-left:3px solid var(--status-color)}
+#project-picker[data-project-status]:not([data-project-status=""]) .project-picker-icon{color:var(--status-color)}
+
+/* Lettere punkttitler i prosess- og dokumentsjekklistene. */
+#out>ol>li>details>summary>b,
+#out>ul>li>details>summary>b,
+#out>ol>li>.row>b,
+#out>ul>li>.row>b{font-weight:500;letter-spacing:-.01em}
+
+/* Samme leseskrift som dokumentlenkene, med trygg orddeling. */
+#out>ol>li>details>summary>b,
+#out>ul>li>details>summary>b,
+#out>ol>li>.row>b,
+#out>ul>li>.row>b{font-family:var(--sans);font-stretch:normal;font-weight:400;font-size:1rem;line-height:inherit;letter-spacing:normal;overflow-wrap:anywhere;hyphens:manual}
+#out>ul,#out>ol{min-width:0}
+#out li,#out summary,#out .row{min-width:0;overflow-wrap:anywhere}
+@media(max-width:44rem){#out{padding:20px 16px}#out .lenker a{max-width:100%;overflow-wrap:anywhere}}

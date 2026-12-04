@@ -1,0 +1,29 @@
+/* Veiledningens oversikt (nøkkeltall) og seksjonsnavigasjon.
+   Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
+.advice-overview{margin:22px 0 0;padding:0;background:none;border:0;border-radius:0}
+.ov-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ov-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 14px 12px;background:var(--page);border:1px solid var(--line);border-radius:var(--radius)}
+.ov-label{font:500 .72rem/1.4 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ov-value{font:500 1.35rem/1.25 var(--heading);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ov-note{font:400 .76rem/1.45 var(--sans);color:var(--muted)}
+.ov-tile[data-ov="warn"]{background:var(--warn-bg);border-color:var(--warn-line)}
+.ov-tile[data-ov="progress"] .ov-value{color:var(--ok)}
+.advice-overview .prog{margin:16px 0 0}
+.advice-overview .tlbox{margin:14px 0 0}
+
+/* Seksjonsnavigasjon: ligger fast øverst i panelet mens du leser. */
+#out>.advice-sections{position:sticky;top:-22px;z-index:3;display:flex;gap:6px;overflow-x:auto;margin:18px -22px 0;padding:10px 22px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
+#out>.advice-sections::-webkit-scrollbar{display:none}
+.advice-sections button{flex:0 0 auto;padding:5px 12px;font:500 .8rem/1.4 var(--sans);color:var(--muted);background:var(--page);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.advice-sections button:hover{color:var(--ink);border-color:var(--line-strong)}
+.advice-toolbar{display:flex;justify-content:flex-end;margin:6px 0 -6px}
+.advice-toolbar .link{margin-top:6px}
+#out [id^="advice-"]{scroll-margin-top:64px}
+
+@media(max-width:44rem){
+  .ov-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ov-tile{padding:12px}
+  .ov-value{font-size:1.15rem}
+  #out>.advice-sections{top:-20px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+}
+@media print{#out>.advice-sections,.advice-toolbar{display:none}}

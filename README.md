@@ -1,5 +1,22 @@
 # Arealplan
 
+Veiledning og prosjektverktøy for arealplanlegging. Velg plantype, rolle, formål og stedsforhold,
+og få anbefalt prosess, utredninger, innhold i planforslaget, team, risiko og tidsestimat.
+Appen er en statisk nettapp uten byggesteg, publisert på GitHub Pages og tilgjengelig uten nett.
+
+## Kom i gang
+
+```bash
+npm run serve        # http://localhost:8000
+npm test             # enhetstester, datavalidering og utgivelseskonsistens
+npm run validate     # bare fagdataene
+npm run e2e          # røyktest i nettleser (npm install && npx playwright install chromium først)
+```
+
+- Kodestruktur: `docs/ARCHITECTURE.md`
+- Fagdata og skjema: `docs/DATA.md`
+- Regler for endringer (også for AI-agenter): `AGENTS.md`
+
 
 ## Installerbar nettapp
 

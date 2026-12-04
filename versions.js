@@ -1,6 +1,17 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.7.0',
+    title: 'Tydeligere veiledning',
+    description: 'Veiledningen starter med en oversikt og har en meny for å hoppe mellom delene.',
+    changes: [
+      'Ny oversikt øverst med tid til vedtak, fremdrift, antall utredninger og varsler.',
+      'En fast meny i veiledningen lar deg hoppe til Varsler, Prosess, Utredninger, Planforslag, Team, Risiko og Kilder.',
+      'Anbefalt team er flyttet etter sjekklistene, slik at prosessen kommer først.',
+      'Lenken til NVEs retningslinje for flom og skred bruker nå sikker forbindelse (https).'
+    ]
+  },
+  {
     version: '1.6.4',
     title: 'Oppstartsskjerm på Android',
     description: 'Den installerte Android-appen viser logoen ved oppstart også med redusert bevegelse.',
