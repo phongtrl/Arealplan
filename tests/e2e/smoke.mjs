@@ -58,7 +58,7 @@ await snap(pg, 'veileder');
 await pg.close();
 
 // Øvrige sider
-for (const [hash, selector, label] of [['#prosjekter', '#plist', 'Mine prosjekter'], ['#okonomi', '#economy', 'Økonomi'], ['#ros', '#guide h2', 'Plankunnskap'], ['#versjoner', '.release-list', 'Versjoner'], ['#bruk', '#howto', 'Brukerveiledning']]) {
+for (const [hash, selector, label] of [['#prosjekter', '#plist', 'Mine prosjekter'], ['#okonomi', '#economy', 'Økonomi'], ['#ros', '#guide h2', 'Plankunnskap'], ['#versjoner', '.release-list', 'Versjoner'], ['#bruk', '#howto', 'Brukerveiledning'], ['#personvern', '#privacy h2', 'Personvernerklæring'], ['#vilkar', '#terms h2', 'Bruksvilkår']]) {
   pg = await page(hash);
   check(await pg.locator(selector).first().isVisible(), `${label} vises`);
   await snap(pg, hash.slice(1));
