@@ -1,4 +1,4 @@
-// Lys og mørk modus.
+// Lys og mørk modus. Lys er standard; mørk brukes bare når brukeren har valgt det selv.
 function setTheme(t, persist = true) {
   document.documentElement.dataset.theme = t;
   if (persist) { try { localStorage.setItem('theme', t); } catch (e) {} }
@@ -9,7 +9,3 @@ function setTheme(t, persist = true) {
 }
 $('#tema').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 setTheme(document.documentElement.dataset.theme || 'light', false);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-  let saved; try { saved = localStorage.getItem('theme'); } catch (error) {}
-  if (!['light','dark'].includes(saved)) setTheme(event.matches ? 'dark' : 'light', false);
-});

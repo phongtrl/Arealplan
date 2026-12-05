@@ -1,6 +1,23 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.9.0',
+    title: 'Neste steg og datoer',
+    description: 'Veiledningen viser hva du skal gjøre nå, og når prosjektet kan nå vedtak.',
+    changes: [
+      'Nytt kort «Neste steg» øverst i veiledningen: hva som skal gjøres, hvorfor, fallgruver og når steget bør være ferdig. Knappen «Merk som fullført» krysser av steget.',
+      'Prosesstegene har datoer, regnet fra prosjektets oppstartsdato eller fra i dag.',
+      'Oversikten viser omtrent når vedtak kan komme, og oppdateres når du krysser av.',
+      'Har prosjektet en ønsket vedtaksdato, sier appen om den er realistisk, stram eller urealistisk.'
+    ]
+  },
+  {
+    version: '1.8.4',
+    title: 'Lys modus som standard',
+    description: 'Appen starter alltid i lys modus.',
+    changes: ['Appen starter i lys modus, også når enheten bruker mørk modus. Velger du mørk modus med knappen, huskes valget.']
+  },
+  {
     version: '1.8.3',
     title: 'Personvern ved innlogging',
     description: 'Personvernerklæringen og vilkårene beskriver innlogging med engangskode.',

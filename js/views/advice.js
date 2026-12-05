@@ -10,7 +10,7 @@ const li = (i, grp) => {
     (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '');
   const key = grp + ':' + i.t;
   const ck = `<input type="checkbox" class="ck" data-k="${key}"${ST.d[key] ? ' checked' : ''}${i.uk ? ` data-a="${i.uk[0]}" data-b="${i.uk[1]}"` : ''} aria-label="Fullført: ${i.t}">`;
-  const uk = i.uk ? `<span class="ref">${i.uk[0]}–${i.uk[1]} uker</span>` : '';
+  const uk = (i.uk ? `<span class="ref">${i.uk[0]}–${i.uk[1]} uker</span>` : '') + (grp === 'steg' ? `<span class="ref step-date" data-sk="${esc(key)}"></span>` : '');
   return `<li>${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</div>`}</li>`;
 };
 const guideFoldState = new Map();
@@ -32,7 +32,7 @@ let currentAdvice = null;
 
 // Seksjonene i veiledningen, i visningsrekkefølge. Navigasjonen viser bare de som finnes.
 const ADVICE_SECTIONS = [
-  ['oversikt', 'Oversikt'], ['scenario', 'Varsler'], ['prosess', 'Prosess'], ['utredninger', 'Utredninger'],
+  ['neste', 'Neste steg'], ['oversikt', 'Oversikt'], ['scenario', 'Varsler'], ['prosess', 'Prosess'], ['utredninger', 'Utredninger'],
   ['innhold', 'Planforslag'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
 ];
 
@@ -42,7 +42,7 @@ function renderOverview(advice) {
   const tile = (label, value, note, id = '') => `<div class="ov-tile"${id ? ` data-ov="${id}"` : ''}><span class="ov-label">${label}</span><strong class="ov-value">${value}</strong><small class="ov-note">${note}</small></div>`;
   return `<section class="advice-overview" id="advice-oversikt" aria-label="Oversikt">` +
     `<div class="ov-tiles">` +
-      tile('Tid til vedtak', fmtT(total[0], total[1]), `${total[0]}–${total[1]} uker, grovt anslag`) +
+      tile('Vedtak ca.', '<span id="ov-when"></span>', '<span id="ov-when-note"></span>', 'when') +
       tile('Fremdrift', '<span id="ov-pct">0 %</span>', '<span id="ov-count"></span>', 'progress') +
       tile('Utredninger', String(studies.length), 'inkludert faste tema') +
       tile('Varsler', String(alerts.length), alerts.length ? 'krever avklaring tidlig' : 'ingen særskilte funnet', alerts.length ? 'warn' : '') +
@@ -52,6 +52,57 @@ function renderOverview(advice) {
     (longest ? `<p>Lengste utredning i dette scenarioet: <b>${esc(longest.navn)}</b> (+${longest.uker[0]}–${longest.uker[1]} uker).</p>` : '') +
     `<p>Grovt anslag. Utredningene antas å løpe parallelt, og den lengste styrer. Faktisk tid avhenger av kommunens kapasitet, kvaliteten på underlaget og eventuelle innsigelser.</p></div>` +
     `</section>`;
+}
+
+// Neste steg, datoer og ønsket vedtak. Oppdateres hver gang noe krysses av.
+function currentSchedule() {
+  const project = cur();
+  return ScheduleEngine.build(currentAdvice, ST.d, { start: project?.info?.start, vedtak: project?.info?.vedtak, today: todayIso() });
+}
+
+function renderNextStep(plan) {
+  const sch = currentSchedule(), project = cur();
+  const basis = sch.fromToday
+    ? (project?.info?.start ? 'Regnet fra i dag, fordi oppstartsdatoen har passert.' : project ? 'Regnet fra i dag. Legg inn oppstartsdato på prosjektet for å regne fra den.' : 'Regnet fra i dag. Opprett et prosjekt med oppstartsdato for å regne fra den.')
+    : `Regnet fra oppstart ${fmtDay(sch.anchor)}.`;
+  let deadline = '';
+  const d = sch.deadline;
+  if (d) {
+    const target = `Ønsket vedtak <b>${fmtDay(d.vedtak)}</b>`;
+    deadline = d.status === 'ok' ? `<p class="deadline" data-status="ok">${target} er realistisk med dagens anslag.</p>`
+      : d.status === 'stramt' ? `<p class="deadline" data-status="stramt">${target} er stramt. Det holder bare hvis de gjenstående stegene går raskt (anslag ${fmtDayRange(sch.forecast)}). Bygg inn margin, eller avklar fremdriften med kommunen tidlig.</p>`
+      : `<p class="deadline" data-status="urealistisk">${target} er ikke realistisk. Selv korteste anslag gir vedtak ${fmtDay(sch.forecast[0])}, ca. ${d.shortBy} ${d.shortBy === 1 ? 'uke' : 'uker'} senere. Vurder en ny dato, eller avklar med kommunen om noe kan forkortes.</p>`;
+  } else if (project && !project.info?.vedtak && !sch.allDone) {
+    deadline = '<p class="deadline-hint">Legg inn ønsket vedtaksdato på prosjektet, så sier appen om den er realistisk.</p>';
+  }
+  if (sch.allDone) return `<p class="next-eyebrow">Neste steg</p><h3>Alle prosesstegene er fullført</h3><p>Gå gjennom utredningene og innholdet i planforslaget nedenfor hvis noe gjenstår.</p>`;
+  const s = sch.next.step, url = s.r ? refUrl(s.r) : null;
+  const gk = GK.find(([re]) => re.test(s.t)), gg = gk && G.find(x => x.id === gk[1]);
+  return `<p class="next-eyebrow">Neste steg <span>· steg ${sch.position.number} av ${sch.position.of}</span></p>` +
+    `<h3>${checklistTitle(s.t)}</h3>` +
+    `<p class="next-when">Ferdig ca. <b>${fmtDayRange(sch.next.to)}</b> <span>(${s.uk[0]}–${s.uk[1]} uker)</span></p>` +
+    (s.w ? `<p>${s.w}</p>` : '') +
+    (s.f ? `<p class="fall"><b>Fallgruve:</b> ${s.f}</p>` : '') +
+    `<div class="next-actions"><button type="button" class="next-done" data-k="${esc(sch.next.key)}">Merk som fullført</button>` +
+    (url ? `<a href="${url}" target="_blank" rel="noopener">${esc(s.r)}</a>` : '') +
+    (gg ? `<a href="#${gg.id}">Les mer: ${gg.navn}</a>` : '') + `</div>` +
+    deadline + `<p class="next-basis">${basis}</p>`;
+}
+
+function updateSchedule() {
+  const box = $('#advice-neste');
+  if (!currentAdvice || !box) return;
+  const sch = currentSchedule();
+  box.innerHTML = renderNextStep(currentAdvice.plan);
+  box.dataset.status = sch.deadline?.status || '';
+  sch.steps.forEach(s => {
+    const el = document.querySelector(`#out .step-date[data-sk="${CSS.escape(s.key)}"]`);
+    if (el) el.textContent = s.done ? 'Fullført' : 'ferdig ca. ' + fmtDayRange(s.to);
+  });
+  $('#ov-when').textContent = sch.forecast ? fmtMonthRange(sch.forecast) : 'Fullført';
+  $('#ov-when-note').textContent = sch.forecast ? `${fmtT(sch.weeks[0], sch.weeks[1])} igjen, grovt anslag` : 'alle prosessteg er krysset av';
+  const tile = document.querySelector('.ov-tile[data-ov="when"]');
+  if (tile) tile.dataset.status = sch.deadline?.status || '';
 }
 
 function renderSectionNav() {
@@ -89,6 +140,7 @@ function render() {
   ];
   out.innerHTML =
     (project ? projectHeading(project, p) : `<h2>${p.navn}<span class="ref">${p.r}</span></h2>`) + `<p class="sub">${p.beskrivelse}</p>${project ? `<p class="project-plan-ref">${esc(p.r)}</p>` : ''}` +
+    `<section class="next-step" id="advice-neste" aria-live="polite" aria-label="Neste steg"></section>` +
     renderOverview(advice) +
     `<div class="advice-toolbar"><button id="alle" class="link">Åpne alle</button></div>` +
     foldedSection('Gjenkjent scenario', signal, 'scenario', true) +
@@ -115,6 +167,7 @@ function updateProgress() {
     const b = [...c.closest('h2').nextElementSibling.querySelectorAll('.ck')];
     c.textContent = `${b.filter(x => x.checked).length}/${b.length}`;
   });
+  updateSchedule();
   $('#rest').textContent = prog.stepsLeft ? `Gjenstår ca. ${fmtT(prog.remaining[0], prog.remaining[1])} etter avkryssede steg.` : 'Alle prosesstegene er fullført.';
 }
 
@@ -143,6 +196,12 @@ $('#out').addEventListener('change', e => {
 });
 $('#out').addEventListener('click', e => {
   if (e.target.id === 'nullstill') { ST = { d: {}, t: null }; psave(1); render(); return; }
+  const doneBtn = e.target.closest('.next-done');
+  if (doneBtn) {
+    const box = document.querySelector(`#out .ck[data-k="${CSS.escape(doneBtn.dataset.k)}"]`);
+    if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+    return;
+  }
   const jump = e.target.closest('.advice-sections [data-section]');
   if (!jump) return;
   const target = document.getElementById('advice-' + jump.dataset.section);

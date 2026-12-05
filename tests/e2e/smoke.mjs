@@ -51,6 +51,14 @@ const before = await pg.locator('#ov-pct').textContent();
 await pg.locator('#out .ck').first().check();
 const after = await pg.locator('#ov-pct').textContent();
 check(before === '0 %' && after !== '0 %', `Avkrysning oppdaterer fremdriften (${before} → ${after})`);
+const firstNext = await pg.locator('#advice-neste h3').textContent();
+const stepNo = async () => +(await pg.locator('#advice-neste .next-eyebrow').textContent()).match(/steg (\d+)/)[1];
+const firstNo = await stepNo();
+check(!!firstNext && /\d{2}\.\d{2}\./.test(await pg.locator('#advice-neste .next-when').textContent()), `Neste steg vises med dato (${firstNext})`);
+check(/\d{4}/.test(await pg.locator('#ov-when').textContent()), 'Oversikten viser når vedtak kan komme');
+await pg.locator('#advice-neste .next-done').click();
+await pg.waitForTimeout(200);
+check((await pg.locator('#advice-neste h3').textContent()) !== firstNext && (await stepNo()) === firstNo + 1, '«Merk som fullført» går videre til neste steg');
 await pg.locator('.advice-sections button', { hasText: 'Risiko' }).click();
 await pg.waitForTimeout(600);
 check(await pg.locator('#advice-risiko').evaluate(el => el.open), 'Hopp til Risiko åpner seksjonen');
@@ -73,7 +81,7 @@ await ctx.addInitScript(() => {
     id: 'gammel1', navn: 'Eldre prosjekt', plan: 'detalj', akt: 'konsulent', sel: ['bolig', 'flom'],
     d: { 'steg:Planinitiativ og oppstartsmøte': 1 }, t: '2026-11-20T10:00:00.000Z',
     opprettet: '2026-11-01T10:00:00.000Z', endret: '2026-11-20T10:00:00.000Z',
-    info: { status: 'Pågår', nr: '2026-014', kommune: 'Trondheim', start: '2026-11-01' }
+    info: { status: 'Pågår', nr: '2026-014', kommune: 'Trondheim', start: '2026-11-01', vedtak: '2027-01-15' }
   }] }));
 });
 pg = await ctx.newPage();
@@ -83,6 +91,8 @@ await pg.evaluate(() => document.querySelector('#splash')?.remove());
 await pg.waitForTimeout(300);
 check((await pg.locator('#project-picker-name').textContent()).includes('Eldre prosjekt'), 'Lagret prosjekt åpnes som aktivt prosjekt');
 check(await pg.locator('#out .ck[data-k="steg:Planinitiativ og oppstartsmøte"]').isChecked(), 'Lagrede avkrysninger beholdes');
+check((await pg.locator('#advice-neste').getAttribute('data-status')) === 'urealistisk', 'Urealistisk ønsket vedtak varsles');
+await snap(pg, 'prosjekt-frist');
 await pg.locator('#out .ck').nth(1).check();
 await pg.reload();
 await pg.evaluate(() => document.querySelector('#splash')?.remove());
