@@ -1,4 +1,4 @@
-const CACHE = 'arealplan-shell-v78';
+const CACHE = 'arealplan-shell-v79';
 // Alle filer appen trenger offline. Testes mot index.html i tests/release.test.cjs.
 const SHELL = [
   './',
@@ -11,6 +11,7 @@ const SHELL = [
   'css/06-advice-overview.css',
   'css/07-legal.css',
   'css/08-versions-window.css',
+  'css/09-next-step.css',
   'build.js',
   'data/plan-data.js',
   'data/guides.js',
@@ -20,6 +21,7 @@ const SHELL = [
   'js/core/references.js',
   'js/engine/advice.js',
   'js/engine/team.js',
+  'js/engine/schedule.js',
   'js/economy/economy-model.js',
   'js/state/project-schema.js',
   'js/state/store.js',
