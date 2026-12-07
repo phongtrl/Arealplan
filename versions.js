@@ -1,6 +1,16 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.9.1',
+    title: 'Oppdatert fagstoff om flom og skred',
+    description: 'Flom og skred omtaler nye regler om organisatoriske sikringstiltak i TEK17.',
+    changes: [
+      'Flomfarevurdering og skredfarevurdering sier nå at organisatoriske sikringstiltak i visse tilfeller kan oppfylle kravene i TEK17 §§ 7-2 og 7-3 fra 1. oktober 2026, og hvilke vilkår som må avklares.',
+      'Ny lenke til NVEs veileder om organisatoriske sikringstiltak.',
+      'Sjekklistetitlene er uendret, så avkrysningene dine beholdes.'
+    ]
+  },
+  {
     version: '1.9.0',
     title: 'Neste steg og datoer',
     description: 'Veiledningen viser hva du skal gjøre nå, og når prosjektet kan nå vedtak.',
