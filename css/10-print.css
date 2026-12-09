@@ -1,0 +1,75 @@
+/* Utskrift av veiledningen (Skriv ut / lagre som PDF). A4 stående, lyse farger også i mørk modus.
+   Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
+.advice-toolbar{gap:4px 18px;flex-wrap:wrap}
+.print-head{display:none}
+
+@media print{
+  @page{size:A4 portrait;margin:14mm 14mm 16mm}
+  :root,:root[data-theme=dark]{
+    --page:#fff;--paper:#fff;--card:#fff;--ink:#23251F;--muted:#5F6159;--line:#D6D4C9;--hover:#fff;--line-strong:#BDBBB0;
+    --ok:#4F7358;--danger:#A9503F;--wood:#8D7857;--tint-bg:#EEF1EC;--tint-line:#C5D0C4;--warn-bg:#F6F0E3;--warn-line:#D3BF97;
+    color-scheme:light}
+  html{color-scheme:light!important}
+  html,body{background:#fff!important;color:var(--ink);font-size:10pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* Åpnede deler tones inn på skjerm; på papir må de vises med en gang. */
+  *,::before,::after{animation:none!important;transition:none!important}
+
+  /* Bare veiledningen skrives ut. */
+  .topbar,footer,#ctrl,.mobile-pages,.desktop-guide-tools,#out>.advice-sections,.advice-toolbar,
+  .next-actions,.prog #nullstill,.work-order,#advice-team,#advice-risiko,#advice-ressurser,
+  #out .lenker,#out .exm,dialog,#splash,#knowledge-swipe-feedback{display:none!important}
+  main:not(#veileder){display:none!important}
+
+  /* Opphev det faste vinduet på skjerm, så innholdet flyter over flere sider. */
+  body,body:has(#veileder:not([hidden])){display:block!important;height:auto!important;overflow:visible!important}
+  #veileder,.scenario-pages{display:block!important;max-width:none;margin:0!important;padding:0!important;overflow:visible!important;height:auto!important}
+  .scenario-pages>#out,#out{display:block!important;position:static;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:#fff!important;width:auto!important}
+
+  /* Topptekst med prosjektopplysninger */
+  .print-head{display:block;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid var(--line-strong)}
+  .print-brand{margin:0 0 6px;font:500 8pt/1.4 var(--brand);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .print-brand strong{font-weight:700;color:var(--ink)}
+  .print-head dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0}
+  .print-head dl>div{display:flex;flex-direction:column;min-width:0}
+  .print-head dt{font:500 7pt/1.4 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .print-head dd{margin:0;font:500 9pt/1.4 var(--sans);color:var(--ink)}
+  #out>h2:first-of-type{margin:8px 0 2px;font-size:17pt}
+  #out .sub,#out .project-plan-ref{margin:2px 0;font-size:8.5pt}
+  .project-stamps{margin:4px 0}
+  .project-start{margin:2px 0;padding:4px 0}
+
+  /* Kort og oversikt i papirformat */
+  .next-step{margin-top:10px;padding:10px 12px;break-inside:avoid}
+  .next-step h3{font-size:12pt}
+  .next-step p{font-size:9pt;line-height:1.5}
+  .advice-overview{margin-top:10px;break-inside:avoid}
+  .ov-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ov-tile{padding:8px 10px}
+  .ov-value{font-size:12pt}
+  .advice-overview .prog,.advice-overview .tlbox{margin-top:8px;font-size:8.5pt}
+  .advice-overview .tlbox{padding:8px 12px}
+  .advice-overview .tlbox p{margin:2px 0}
+
+  /* Sjekklister: kompakte rader, avkrysning synlig, lukkede deler skrives ut åpne. */
+  #out>h2:not(:first-of-type){margin:14px 0 4px;font-size:12pt;break-after:avoid}
+  #out details>summary{list-style:none}
+  #out details>summary::-webkit-details-marker{display:none}
+  #out details>summary::after,#out details>summary::before{display:none!important}
+  .guide-fold{border:0!important;background:none!important;margin-top:10px}
+  .guide-fold>summary{padding:0!important;min-height:0!important}
+  .guide-fold .fold-title{font-size:12pt}
+  .guide-fold .fold-content{padding:4px 0 0!important}
+  #out li{break-inside:avoid}
+  #out>ul>li,#out>ol>li,.guide-fold li{margin:0!important;padding:1px 0!important;border:0!important}
+  #out li>details>summary,#out li>.row{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}
+  #out li p{margin:1px 0 0 26px;font-size:8pt;line-height:1.35}
+  #out li:has(.utl){break-inside:auto}
+  #out li .utl{break-inside:avoid}
+  #out li .utl ul{margin:2px 0;columns:3;column-gap:16px}
+  #out li .utl li{padding:0!important}
+  #out li .utl{margin:4px 0 2px 26px;padding:6px 10px;font-size:8pt}
+  #out .ref{font-size:7.5pt}
+  .ck{width:11px;height:11px}
+  a{color:inherit;text-decoration:none}
+}
