@@ -1,6 +1,16 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.10.0',
+    title: 'Skriv ut eller lagre som PDF',
+    description: 'Ta med status og plan for prosjektet som én ryddig utskrift eller PDF.',
+    changes: [
+      'Ny knapp «Skriv ut / lagre som PDF» i veiledningen. Den bruker nettleserens utskrift, så du kan velge skriver eller lagre som PDF.',
+      'Utskriften viser prosjektnavn, oppdragsgiver, dato, neste steg, prosessteg med datoer og avkrysning, utredninger, innholdet i planforslaget og når vedtak kan komme.',
+      'Meny, knapper og seksjonsmeny skjules, og lukkede deler skrives ut åpne. Utskriften er tilpasset A4 stående og er lys også når appen står i mørk modus.'
+    ]
+  },
+  {
     version: '1.9.0',
     title: 'Neste steg og datoer',
     description: 'Veiledningen viser hva du skal gjøre nå, og når prosjektet kan nå vedtak.',

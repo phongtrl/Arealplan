@@ -56,8 +56,9 @@ ved lasting. Nye filer legges inn i `index.html` og i `SHELL` i `sw.js`. Testene
 | `tests/project-schema.test.cjs` | At prosjektskjemaet i koden matcher dialogen i `index.html` |
 | `tests/data.test.cjs` | At fagdataene følger skjemaet og at alle henvisninger finnes |
 | `tests/release.test.cjs` | Versjon, cache-generasjon og offline-listen henger sammen |
+| `tests/print-sheet.test.cjs` | Topptekst og tittel på utskriften av veiledningen |
 | `tests/economy-model.test.cjs` | Beløp, avrunding og grenser i økonomien |
-| `tests/e2e/smoke.mjs` | Hovedsidene i ekte nettleser, uten JavaScript-feil |
+| `tests/e2e/smoke.mjs` | Hovedsidene i ekte nettleser, utskriftsvisningen, uten JavaScript-feil |
 
 `tests/helpers/load.cjs` laster appens filer inn i en sandkasse på samme måte som nettleseren,
 slik at testene bruker den samme koden som brukerne får.

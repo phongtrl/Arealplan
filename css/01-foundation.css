@@ -99,7 +99,7 @@ main{display:grid;gap:20px}
 }
 section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 h2{margin:32px 0 12px;font-size:1.2rem}
-#out>h2:first-child{margin-top:0;font-size:clamp(1.6rem,3.5vw,2rem);line-height:1.2}
+#out>h2:first-of-type{margin-top:0;font-size:clamp(1.6rem,3.5vw,2rem);line-height:1.2}
 #ctrl h2{margin:24px 0 10px;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #ctrl h2:first-child{margin-top:0}
 footer{margin-top:48px;margin-bottom:32px;font-size:.8rem;color:var(--muted)}

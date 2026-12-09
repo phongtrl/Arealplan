@@ -93,6 +93,37 @@ check((await pg.locator('#project-picker-name').textContent()).includes('Eldre p
 check(await pg.locator('#out .ck[data-k="steg:Planinitiativ og oppstartsmøte"]').isChecked(), 'Lagrede avkrysninger beholdes');
 check((await pg.locator('#advice-neste').getAttribute('data-status')) === 'urealistisk', 'Urealistisk ønsket vedtak varsles');
 await snap(pg, 'prosjekt-frist');
+
+// Utskrift: knappen åpner nettleserens utskrift, og utskriftsvisningen viser prosjekt og prosessteg.
+await pg.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+await pg.locator('#skriv-ut').click();
+check(await pg.evaluate(() => window.__printed === 1), '«Skriv ut / lagre som PDF» åpner utskrift');
+const closedBefore = await pg.locator('#out details:not([open])').count();
+await pg.evaluate(() => dispatchEvent(new Event('beforeprint')));
+await pg.emulateMedia({ media: 'print' });
+const printed = await pg.evaluate(() => {
+  const shown = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  return {
+    head: shown(document.querySelector('.print-head')) ? document.querySelector('.print-head').textContent : '',
+    title: document.querySelector('#out>h2').textContent,
+    steps: [...document.querySelectorAll('#advice-prosess + ol .ck')].filter(shown).length,
+    dates: [...document.querySelectorAll('#out .step-date')].filter(shown).length,
+    hidden: ['.topbar', 'footer', '#ctrl', '.advice-toolbar', '.advice-sections'].every(s => !shown(document.querySelector(s))),
+    closed: document.querySelectorAll('#out details:not([open])').length,
+    docTitle: document.title
+  };
+});
+check(printed.title.includes('Eldre prosjekt') && /Oppdragsgiver/.test(printed.head) && /Utskrevet/.test(printed.head), 'Utskriften viser prosjektnavn, oppdragsgiver og dato');
+check(printed.steps >= 4 && printed.dates === printed.steps, `Utskriften viser prosessteg med datoer og avkrysning (${printed.steps})`);
+check(printed.hidden, 'Utskriften skjuler meny, knapper, seksjonsmeny og bunnmeny');
+check(closedBefore > 0 && printed.closed === 0, 'Lukkede deler skrives ut åpne');
+check(printed.docTitle.startsWith('2026-014 – Eldre prosjekt'), 'PDF-en får prosjektnavnet som tittel');
+const pdf = await pg.pdf({ format: 'A4', preferCSSPageSize: true });
+const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+check(pages >= 1 && pages <= 2, `Typisk prosjekt får plass på 1–2 A4-sider (${pages})`);
+await pg.emulateMedia({ media: 'screen' });
+await pg.evaluate(() => dispatchEvent(new Event('afterprint')));
+check((await pg.locator('#out details:not([open])').count()) === closedBefore, 'Delene lukkes igjen etter utskrift');
 await pg.locator('#out .ck').nth(1).check();
 await pg.reload();
 await pg.evaluate(() => document.querySelector('#splash')?.remove());

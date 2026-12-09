@@ -105,6 +105,32 @@ function updateSchedule() {
   if (tile) tile.dataset.status = sch.deadline?.status || '';
 }
 
+// Utskrift: prosjektopplysninger øverst på arket. Vises bare ved utskrift (css/10-print.css).
+function renderPrintHead(plan) {
+  const head = PrintSheet.header(cur(), plan, todayIso());
+  return `<header class="print-head" id="print-head"><p class="print-brand"><strong>Areal</strong>plan · Status og plan</p>` +
+    `<dl>${head.rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}<div><dt>Utskrevet</dt><dd>${esc(fmtDay(head.printed))}</dd></div></dl></header>`;
+}
+
+// Lukkede deler åpnes mens siden skrives ut, og lukkes igjen etterpå.
+let printOpened = null, printTitle = null;
+function preparePrint() {
+  if (printOpened || !currentAdvice || !$('#print-head')) return;
+  $('#print-head').outerHTML = renderPrintHead(currentAdvice.plan);
+  printOpened = [...document.querySelectorAll('#out details:not([open])')];
+  printOpened.forEach(detail => { detail.open = true; });
+  printTitle = document.title;
+  document.title = PrintSheet.documentTitle(PrintSheet.header(cur(), currentAdvice.plan, todayIso()));
+}
+function finishPrint() {
+  if (!printOpened) return;
+  printOpened.forEach(detail => { if (detail.isConnected) detail.open = false; });
+  printOpened = null;
+  document.title = printTitle;
+}
+addEventListener('beforeprint', preparePrint);
+addEventListener('afterprint', finishPrint);
+
 function renderSectionNav() {
   const present = ADVICE_SECTIONS.filter(([id]) => document.getElementById('advice-' + id));
   return `<nav class="advice-sections" aria-label="Hopp til en del av veiledningen">${present.map(([id, label]) => `<button type="button" data-section="${id}">${label}</button>`).join('')}</nav>`;
@@ -139,10 +165,11 @@ function render() {
     ...(actor ? [`<li><b>Som ${actor.navn.toLowerCase()}:</b> ${actor.tips}</li>`] : [])
   ];
   out.innerHTML =
+    renderPrintHead(p) +
     (project ? projectHeading(project, p) : `<h2>${p.navn}<span class="ref">${p.r}</span></h2>`) + `<p class="sub">${p.beskrivelse}</p>${project ? `<p class="project-plan-ref">${esc(p.r)}</p>` : ''}` +
     `<section class="next-step" id="advice-neste" aria-live="polite" aria-label="Neste steg"></section>` +
     renderOverview(advice) +
-    `<div class="advice-toolbar"><button id="alle" class="link">Åpne alle</button></div>` +
+    `<div class="advice-toolbar"><button id="skriv-ut" type="button" class="link">Skriv ut / lagre som PDF</button><button id="alle" class="link">Åpne alle</button></div>` +
     foldedSection('Gjenkjent scenario', signal, 'scenario', true) +
     sec('Anbefalt prosess', checklist.steg.map(x => li(x, 'steg')), 'ol', 1, 'prosess') +
     renderWorkOrder(p) +
@@ -196,6 +223,7 @@ $('#out').addEventListener('change', e => {
 });
 $('#out').addEventListener('click', e => {
   if (e.target.id === 'nullstill') { ST = { d: {}, t: null }; psave(1); render(); return; }
+  if (e.target.closest('#skriv-ut')) { print(); return; }
   const doneBtn = e.target.closest('.next-done');
   if (doneBtn) {
     const box = document.querySelector(`#out .ck[data-k="${CSS.escape(doneBtn.dataset.k)}"]`);
