@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, DATA_FILES, plain } = require('./helpers/load.cjs');
 
-const app = load([...DATA_FILES, 'js/core/format.js', 'js/engine/advice.js', 'js/economy/economy-model.js', 'js/state/project-schema.js', 'js/state/store.js', 'js/state/project-file.js']);
+const app = load([...DATA_FILES, 'js/core/format.js', 'js/engine/advice.js', 'js/economy/economy-model.js', 'js/state/project-schema.js', 'js/state/store.js', 'js/state/project-file.js', 'js/state/notes.js']);
 const D = app.DATA;
 const valid = () => ({
   format: 'arealplan-project', version: 1, exportedAt: '2026-12-04T10:00:00.000Z',

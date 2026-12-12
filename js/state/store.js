@@ -2,7 +2,7 @@
 // Lagringsnøkkelen PK og prosjektformatet må være bakoverkompatible. Slett aldri brukerdata.
 const S = { plan: null, akt: null, sel: new Set() };
 const D = window.DATA;
-let ST = { d: {}, t: null };
+let ST = { d: {}, t: null, n: {} };
 const PK = 'a101:prosjekter';
 let P = null;
 const nytt = navn => { const n = new Date().toISOString(); return { id: nyId(), navn, plan: null, akt: null, sel: [], d: {}, t: null, opprettet: n, endret: n }; };
@@ -20,6 +20,7 @@ function psave(touch) {
   const c = cur();
   if (c && !isClosed(c) && !c.arkivert) {
     Object.assign(c, { plan: S.plan, akt: S.akt, sel: [...S.sel], d: ST.d, t: ST.t });
+    if (Object.keys(ST.n || {}).length) c.notes = ST.n; else delete c.notes;
     if (touch) c.endret = new Date().toISOString();
   }
   try { localStorage.setItem(PK, JSON.stringify(P)); } catch (e) {}

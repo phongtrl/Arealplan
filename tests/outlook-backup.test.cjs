@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { load, DATA_FILES, plain } = require('./helpers/load.cjs');
 
 const app = load([...DATA_FILES, 'js/core/format.js', 'js/engine/advice.js', 'js/engine/schedule.js', 'js/engine/outlook.js',
-  'js/economy/economy-model.js', 'js/state/project-schema.js', 'js/state/store.js', 'js/state/project-file.js', 'js/state/backup.js']);
+  'js/economy/economy-model.js', 'js/state/project-schema.js', 'js/state/store.js', 'js/state/project-file.js', 'js/state/notes.js', 'js/state/backup.js']);
 const D = app.DATA, O = app.OutlookEngine;
 const proj = (id, extra = {}) => ({ id, navn: 'Prosjekt ' + id, plan: 'detalj', akt: null, sel: [], d: {}, info: { status: 'Pågår' }, opprettet: '2026-12-01T10:00:00.000Z', endret: '2026-12-01T10:00:00.000Z', ...extra });
 

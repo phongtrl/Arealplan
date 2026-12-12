@@ -9,9 +9,12 @@ const li = (i, grp) => {
     (i.utl ? `<div class="utl"><p>Utredninger som skal inngå i planforslaget</p><ul>${i.utl.map(n => { const k = GK.find(([re]) => re.test(n)), g = k && G.find(x => x.id === k[1]); return `<li>${g ? `<a href="#${g.id}">${n}</a>` : n}</li>`; }).join('')}</ul></div>` : '') +
     (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '');
   const key = grp + ':' + i.t;
+  const note = (ST.n || {})[key];
+  const noteBtn = `<button type="button" class="note-btn${note ? ' has-note' : ''}" data-note="${esc(key)}" aria-label="${note ? 'Endre notat' : 'Legg til notat'}: ${esc(checklistTitle(i.t))}" title="${note ? 'Endre notat' : 'Legg til notat og dato'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5"/></svg></button>`;
+  const noteHtml = note ? `<p class="item-note">${note.dato ? `<time datetime="${esc(note.dato)}">${fmtDay(note.dato)}</time> ` : ''}${esc(note.tekst)}</p>` : '';
   const ck = `<input type="checkbox" class="ck" data-k="${key}"${ST.d[key] ? ' checked' : ''}${i.uk ? ` data-a="${i.uk[0]}" data-b="${i.uk[1]}"` : ''} aria-label="Fullført: ${i.t}">`;
   const uk = (i.uk ? `<span class="ref">${i.uk[0]}–${i.uk[1]} uker</span>` : '') + (grp === 'steg' ? `<span class="ref step-date" data-sk="${esc(key)}"></span>` : '');
-  return `<li>${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</div>`}</li>`;
+  return `<li data-item="${esc(key)}">${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}${noteBtn}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}${noteBtn}</div>`}${noteHtml}</li>`;
 };
 const guideFoldState = new Map();
 function foldedSection(title, items, key, initiallyOpen = false) {
@@ -183,6 +186,35 @@ function render() {
   updateProgress();
 }
 
+// Notateditor rett under punktet.
+function openNoteEditor(key) {
+  document.querySelector('#out .note-editor')?.remove();
+  const li = document.querySelector(`#out li[data-item="${CSS.escape(key)}"]`);
+  if (!li) return;
+  const note = (ST.n || {})[key] || { tekst: '', dato: '' };
+  li.querySelector(':scope > .item-note')?.setAttribute('hidden', '');
+  li.insertAdjacentHTML('beforeend', `<div class="note-editor" data-key="${esc(key)}"><label>Notat<textarea maxlength="${NOTE_MAX}" rows="2" placeholder="F.eks. varsel sendt, frist for innspill …">${esc(note.tekst)}</textarea></label><label>Dato<input type="date" value="${esc(note.dato)}"></label><div class="note-actions"><button type="button" data-note-action="save">Lagre notat</button>${note.tekst || note.dato ? '<button type="button" data-note-action="remove">Fjern</button>' : ''}<button type="button" data-note-action="cancel">Avbryt</button></div>${cur() ? '' : '<p class="note-hint">Notater lagres på prosjektet. Opprett et prosjekt for å ta vare på dem.</p>'}</div>`);
+  li.querySelector('.note-editor textarea').focus();
+}
+function saveNoteEditor(action) {
+  const ed = document.querySelector('#out .note-editor');
+  if (!ed) return;
+  const key = ed.dataset.key;
+  if (action !== 'cancel') {
+    ST.n = action === 'remove' ? setNote(ST.n || {}, key, '', '') : setNote(ST.n || {}, key, ed.querySelector('textarea').value, ed.querySelector('input').value);
+    ST.t = new Date().toISOString(); psave(1);
+  }
+  const li = ed.closest('li');
+  ed.remove();
+  const note = (ST.n || {})[key];
+  li.querySelector(':scope > .item-note')?.remove();
+  if (note) li.insertAdjacentHTML('beforeend', `<p class="item-note">${note.dato ? `<time datetime="${esc(note.dato)}">${fmtDay(note.dato)}</time> ` : ''}${esc(note.tekst)}</p>`);
+  const btn = li.querySelector('.note-btn');
+  btn.classList.toggle('has-note', !!note);
+  btn.focus();
+  if (action !== 'cancel') toast(action === 'remove' ? 'Notatet er fjernet.' : 'Notatet er lagret.');
+}
+
 function updateProgress() {
   if (!currentAdvice || !$('#pbar')) return;
   const prog = AdviceEngine.progress(currentAdvice, ST.d);
@@ -222,8 +254,12 @@ $('#out').addEventListener('change', e => {
   ST.t = new Date().toISOString(); psave(1); updateProgress();
 });
 $('#out').addEventListener('click', e => {
-  if (e.target.id === 'nullstill') { ST = { d: {}, t: null }; psave(1); render(); return; }
+  if (e.target.id === 'nullstill') { ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render(); return; }
   if (e.target.closest('#skriv-ut')) { print(); return; }
+  const noteBtn = e.target.closest('.note-btn');
+  if (noteBtn) { e.preventDefault(); openNoteEditor(noteBtn.dataset.note); return; }
+  const noteForm = e.target.closest('[data-note-action]');
+  if (noteForm) { saveNoteEditor(noteForm.dataset.noteAction); return; }
   const doneBtn = e.target.closest('.next-done');
   if (doneBtn) {
     const box = document.querySelector(`#out .ck[data-k="${CSS.escape(doneBtn.dataset.k)}"]`);

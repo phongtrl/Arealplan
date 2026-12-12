@@ -1,0 +1,20 @@
+/* Notater per punkt, søk, delt scenario, tidslinje og andre funksjoner fra v1.13.
+   Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
+.note-btn{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;padding:0;vertical-align:middle;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s}
+.note-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+li:hover>details>summary>.note-btn,li:hover>.row>.note-btn,.note-btn:focus-visible,.note-btn.has-note{opacity:1}
+.note-btn:hover{border-color:var(--line)}
+.note-btn.has-note{color:var(--ok)}
+.note-btn:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.item-note{margin:4px 0 2px 2.1rem;padding:5px 10px;font-size:.82rem;line-height:1.55;background:var(--page);border-left:2px solid var(--ok);border-radius:0 6px 6px 0;white-space:pre-wrap}
+.item-note time{font-weight:500;font-variant-numeric:tabular-nums;margin-right:4px}
+.note-editor{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin:6px 0 8px 2.1rem;padding:10px 12px;background:var(--page);border:1px solid var(--line);border-radius:8px}
+.note-editor label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--muted)}
+.note-editor textarea,.note-editor input{font:inherit;font-size:.86rem;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:6px;padding:6px 8px}
+.note-editor textarea{resize:vertical;min-height:2.6rem}
+.note-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.note-actions button{padding:5px 12px;font:500 .8rem/1.3 var(--sans);border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);cursor:pointer}
+.note-actions button[data-note-action="save"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.note-hint{grid-column:1/-1;margin:0;font-size:.74rem;color:var(--muted)}
+@media(max-width:44rem){.note-editor{grid-template-columns:1fr;margin-left:0}.item-note{margin-left:1.6rem}.note-btn{opacity:1}}
+@media print{.note-btn,.note-editor{display:none}.item-note{border-left-color:#999;background:none}}
