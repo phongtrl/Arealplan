@@ -22,6 +22,8 @@ window.EconomyModel = (() => {
       if (!item || typeof item.id !== 'string' || !item.id || item.id.length>80 || ids.has(item.id) || typeof item.label !== 'string' || item.label.length>120 || !['time','fixed'].includes(item.kind)) invalid();
       ids.add(item.id);
       const row = {id:item.id,label:item.label,kind:item.kind,hours100:number(item.hours100,1000000),rateOre:number(item.rateOre),amountOre:number(item.amountOre),spentOre:number(item.spentOre)};
+      // Valgfri kobling til et prosessteg (tittelen). Ukjente typer ignoreres, så eldre filer leses uendret.
+      if (typeof item.step === 'string' && item.step && item.step.length <= 120) row.step = item.step;
       if (row.kind==='time' && row.hours100!==null && row.rateOre!==null && (BigInt(row.hours100)*BigInt(row.rateOre)+50n)/100n>BigInt(MAX_MONEY)) invalid();
       return row;
     });
@@ -37,6 +39,27 @@ window.EconomyModel = (() => {
     const allocatedOre = reserveOre===null ? null : plannedOre+reserveOre;
     return {plannedOre,spentOre,reserveOre,allocatedOre,marginOre:allocatedOre===null ? null : value.budgetOre-allocatedOre,incomplete:value.items.filter(item=>planned(item)===null).length,spentCount:value.items.filter(item=>item.spentOre!==null).length,planned};
   }
+  // Forbruk mot fremdrift. steps: prosessteg med uk [min, maks]; done: avkrysninger ('steg:Tittel').
+  // Fullført andel regnes etter midtpunktet av ukeanslagene. Varsel når forbruket ligger mer enn 10 prosentpoeng foran.
+  function progress(value, steps, done = {}) {
+    const t = totals(value);
+    const mid = s => (s.uk[0] + s.uk[1]) / 2;
+    const all = steps.reduce((n, s) => n + mid(s), 0);
+    const doneShare = all ? steps.filter(s => done['steg:' + s.t]).reduce((n, s) => n + mid(s), 0) / all : 0;
+    const base = value.budgetOre ?? (t.plannedOre || null);
+    const spentShare = base ? t.spentOre / base : null;
+    const perStep = steps.map(s => {
+      const items = value.items.filter(i => i.step === s.t);
+      return { t: s.t, done: !!done['steg:' + s.t], plannedOre: items.reduce((n, i) => n + (t.planned(i) ?? 0), 0), spentOre: items.reduce((n, i) => n + (i.spentOre ?? 0), 0), count: items.length };
+    });
+    const known = new Set(steps.map(s => s.t));
+    const loose = value.items.filter(i => !i.step || !known.has(i.step));
+    return {
+      doneShare, spentShare, perStep,
+      unassigned: { count: loose.length, plannedOre: loose.reduce((n, i) => n + (t.planned(i) ?? 0), 0), spentOre: loose.reduce((n, i) => n + (i.spentOre ?? 0), 0) },
+      warn: spentShare !== null && t.spentOre > 0 && spentShare - doneShare > 0.10
+    };
+  }
   function empty() {return {schema:1,budgetOre:null,reserveBp:0,notes:'',items:[]};}
-  return {parse,validate,totals,empty,format:value=>value===null?'–':money.format(value/100),input:value=>value===null?'':String(value/100).replace('.',','),MAX_MONEY};
+  return {parse,validate,totals,progress,empty,format:value=>value===null?'–':money.format(value/100),input:value=>value===null?'':String(value/100).replace('.',','),MAX_MONEY};
 })();

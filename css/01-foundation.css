@@ -4,7 +4,7 @@
 @font-face{font-family:Manrope;src:url("../fonts/Manrope-Variable.ttf") format("truetype");font-style:normal;font-weight:200 800;font-display:swap}
 /* Design tokens (Valtrack-familien) */
 :root{
-  --page:#F2EFE8;--paper:#F2EFE8;--card:#FBFAF6;--ink:#23251F;--muted:#75776E;--line:#DAD8CD;--hover:#ECE9E0;--line-strong:#BDBBB0;
+  --page:#F2EFE8;--paper:#F2EFE8;--card:#FBFAF6;--ink:#23251F;--muted:#686A61;--line:#DAD8CD;--hover:#ECE9E0;--line-strong:#BDBBB0;
   --ok:#4F7358;--danger:#A9503F;--wood:#8D7857;--tint-bg:#E6EBE3;--tint-line:#C5D0C4;--warn-bg:#F3ECDD;--warn-line:#D3BF97;
   --shadow:rgba(35,37,31,.14);
   --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Iowan Old Style",Georgia,serif;

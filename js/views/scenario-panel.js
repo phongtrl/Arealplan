@@ -53,7 +53,7 @@ function popen(id) {
   P.aktiv = P.liste.some(x => x.id === id) ? id : null;
   const c = cur() || {};
   S.plan = c.plan || null; S.akt = c.akt || null; S.sel = new Set(c.sel || []);
-  ST = { d: c.d || {}, t: c.t || null };
+  ST = { d: c.d || {}, t: c.t || null, n: c.notes || {} };
   const sel = $('#pvelg');
   sel.replaceChildren(new Option(P.liste.length ? 'Ingen prosjekt valgt' : 'Ingen prosjekter ennå', ''), ...P.liste.filter(x => !isClosed(x) && !x.arkivert).map(x => new Option((x.info && x.info.nr ? x.info.nr + ' – ' : '') + x.navn, x.id)));
   sel.value = P.aktiv || '';

@@ -1,6 +1,45 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.13.0',
+    title: 'Notater, søk, tidslinje og dokumentutkast',
+    description: 'Arbeidet med planen kan nå dokumenteres, deles og følges opp i appen.',
+    changes: [
+      'Skriv et kort notat og sett en dato på hvert punkt i sjekklisten, for eksempel «Varsel sendt 12.01». Notatene følger med i delte prosjektfiler og i utskriften.',
+      'Kopier en lenke til scenarioet (plantype, rolle og valg) og send den til en kollega. Den som åpner lenken ser veiledningen uten at egne prosjekter endres, og kan lagre scenarioet som nytt prosjekt.',
+      'Søk i hele veiledningen og Plankunnskap. Trykk / eller bruk søkeknappen øverst.',
+      'Ny tidslinje viser hvert prosessteg over tid, med dagens dato og ønsket vedtak markert.',
+      'Last ned utkast til varsel om oppstart, planinitiativ, ROS-tabell og disposisjon for planbeskrivelse, fylt med opplysningene fra prosjektet. Utkastene åpnes i Word og må kontrolleres før bruk.',
+      'Kostnadsposter i Økonomi kan knyttes til prosessteg, og appen varsler hvis forbruket ligger klart foran fremdriften.',
+      'På mobil ligger menyen nå som faner nederst på skjermen.',
+      'Lang veiledning har en meny som viser hvor du er, og den nederste menyen kan rulles sidelengs.',
+      'Bedre kontrast på grå tekst, og en lenke for tastaturbrukere som hopper rett til innholdet.',
+      'Meld fra om feil eller utdatert fagstoff med lenken under hvert punkt og hver veileder.'
+    ]
+  },
+  {
+    version: '1.12.0',
+    title: 'Prosjektoversikt og sikkerhetskopi',
+    description: 'Mine prosjekter viser hva som haster, og alle prosjekter kan sikkerhetskopieres til én fil.',
+    changes: [
+      'Prosjektkortene viser neste steg, omtrent når vedtak kan komme, og varsler hvis ønsket vedtak er stramt eller urealistisk.',
+      'Ny sortering «Haster først», som er standard.',
+      'Last ned sikkerhetskopi av alle prosjekter til én fil, og gjenopprett dem fra filen eller fra en delt prosjektfil.',
+      'Appen minner deg på å ta sikkerhetskopi når prosjekter er endret og det er mer enn 14 dager siden forrige.',
+      'Appen ber nettleseren om varig lagring, slik at prosjektene ikke ryddes bort automatisk.'
+    ]
+  },
+  {
+    version: '1.11.0',
+    title: 'Kom i gang med veiviseren',
+    description: 'Nye brukere kommer i gang med fire korte spørsmål, ett om gangen.',
+    changes: [
+      'Første gang appen åpnes uten prosjekter, starter en veiviser: plantype, rolle, formål og stedsforhold, ett spørsmål per skjerm. Du kan hoppe over spørsmål og gå tilbake.',
+      'Til slutt kan du gi prosjektet et navn. «Vis veiledningen» oppretter prosjektet og viser veiledningen for valgene dine.',
+      'Veiviseren kan åpnes igjen fra «Hvordan bruke appen» og fra Mine prosjekter med «Nytt prosjekt med veiviser». Har du prosjekter fra før, vises den ikke av seg selv.'
+    ]
+  },
+  {
     version: '1.10.0',
     title: 'Skriv ut eller lagre som PDF',
     description: 'Ta med status og plan for prosjektet som én ryddig utskrift eller PDF.',

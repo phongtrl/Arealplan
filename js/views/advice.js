@@ -7,11 +7,15 @@ const li = (i, grp) => {
   const d = (i.w ? `<p>${i.w}</p>` : '') + (i.f ? `<p class="fall"><b>Fallgruve:</b> ${i.f}</p>` : '') +
     (i.ex ? `<p class="exm"><b>Eksempel:</b> ${i.ex}</p>` : '') +
     (i.utl ? `<div class="utl"><p>Utredninger som skal inngå i planforslaget</p><ul>${i.utl.map(n => { const k = GK.find(([re]) => re.test(n)), g = k && G.find(x => x.id === k[1]); return `<li>${g ? `<a href="#${g.id}">${n}</a>` : n}</li>`; }).join('')}</ul></div>` : '') +
-    (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '');
+    (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '') +
+    `<p class="feedback"><a href="${feedbackMailto(checklistTitle(i.t), window.APP_BUILD?.version)}">Meld fra om feil eller utdatert råd</a></p>`;
   const key = grp + ':' + i.t;
+  const note = (ST.n || {})[key];
+  const noteBtn = `<button type="button" class="note-btn${note ? ' has-note' : ''}" data-note="${esc(key)}" aria-label="${note ? 'Endre notat' : 'Legg til notat'}: ${esc(checklistTitle(i.t))}" title="${note ? 'Endre notat' : 'Legg til notat og dato'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5"/></svg></button>`;
+  const noteHtml = note ? `<p class="item-note">${note.dato ? `<time datetime="${esc(note.dato)}">${fmtDay(note.dato)}</time> ` : ''}${esc(note.tekst)}</p>` : '';
   const ck = `<input type="checkbox" class="ck" data-k="${key}"${ST.d[key] ? ' checked' : ''}${i.uk ? ` data-a="${i.uk[0]}" data-b="${i.uk[1]}"` : ''} aria-label="Fullført: ${i.t}">`;
   const uk = (i.uk ? `<span class="ref">${i.uk[0]}–${i.uk[1]} uker</span>` : '') + (grp === 'steg' ? `<span class="ref step-date" data-sk="${esc(key)}"></span>` : '');
-  return `<li>${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}</div>`}</li>`;
+  return `<li data-item="${esc(key)}">${d ? `<details><summary>${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}${noteBtn}</summary>${d}</details>` : `<div class="row">${ck}<b>${checklistTitle(i.t)}</b>${ref}${uk}${noteBtn}</div>`}${noteHtml}</li>`;
 };
 const guideFoldState = new Map();
 function foldedSection(title, items, key, initiallyOpen = false) {
@@ -33,12 +37,11 @@ let currentAdvice = null;
 // Seksjonene i veiledningen, i visningsrekkefølge. Navigasjonen viser bare de som finnes.
 const ADVICE_SECTIONS = [
   ['neste', 'Neste steg'], ['oversikt', 'Oversikt'], ['scenario', 'Varsler'], ['prosess', 'Prosess'], ['utredninger', 'Utredninger'],
-  ['innhold', 'Planforslag'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
+  ['innhold', 'Planforslag'], ['utkast', 'Utkast'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
 ];
 
 function renderOverview(advice) {
   const { total, studies, alerts, steps, longest } = advice;
-  const bars = steps.map(x => `<i style="flex:${x.uk[1]}" title="${esc(x.t)}: ${x.uk[0]}–${x.uk[1]} uker"></i>`).join('');
   const tile = (label, value, note, id = '') => `<div class="ov-tile"${id ? ` data-ov="${id}"` : ''}><span class="ov-label">${label}</span><strong class="ov-value">${value}</strong><small class="ov-note">${note}</small></div>`;
   return `<section class="advice-overview" id="advice-oversikt" aria-label="Oversikt">` +
     `<div class="ov-tiles">` +
@@ -48,7 +51,7 @@ function renderOverview(advice) {
       tile('Varsler', String(alerts.length), alerts.length ? 'krever avklaring tidlig' : 'ingen særskilte funnet', alerts.length ? 'warn' : '') +
     `</div>` +
     `<div class="prog"><div class="bar"><i id="pbar"></i></div><p id="ptxt"></p><button id="nullstill" class="link">Nullstill avkryssing</button></div>` +
-    `<div class="tlbox"><p><b>Tidslinje per prosessteg</b> (${total[0]}–${total[1]} uker til vedtak)</p><div class="tlbar">${bars}</div><p id="rest"></p>` +
+    `<div class="tlbox"><p><b>Tidslinje per prosessteg</b> (${total[0]}–${total[1]} uker til vedtak)</p><div class="timeline" id="timeline"></div><p id="rest"></p>` +
     (longest ? `<p>Lengste utredning i dette scenarioet: <b>${esc(longest.navn)}</b> (+${longest.uker[0]}–${longest.uker[1]} uker).</p>` : '') +
     `<p>Grovt anslag. Utredningene antas å løpe parallelt, og den lengste styrer. Faktisk tid avhenger av kommunens kapasitet, kvaliteten på underlaget og eventuelle innsigelser.</p></div>` +
     `</section>`;
@@ -89,6 +92,30 @@ function renderNextStep(plan) {
     deadline + `<p class="next-basis">${basis}</p>`;
 }
 
+// Tidslinje: én rad per prosessteg, med korteste og lengste anslag, i dag og ønsket vedtak.
+function renderTimeline(sch, vedtak) {
+  if (sch.allDone) return '<p class="tl-done">Alle prosesstegene er fullført.</p>';
+  const day = iso => Date.parse(iso + 'T00:00:00Z');
+  const t0 = day(sch.anchor), ends = [day(sch.forecast[1]), vedtak ? day(vedtak) : 0];
+  const t1 = Math.max(...ends) + 7 * 86400000, span = t1 - t0;
+  const pos = iso => Math.max(0, Math.min(100, (day(iso) - t0) / span * 100));
+  const months = [];
+  for (let d = new Date(t0); d.getTime() <= t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    if (first >= t0) months.push(first);
+  }
+  const step = Math.max(1, Math.ceil(months.length / 8));
+  const ticks = months.filter((_, i) => i % step === 0).map(t => `<span style="left:${((t - t0) / span * 100).toFixed(2)}%">${new Intl.DateTimeFormat('nb-NO', { timeZone: 'UTC', month: 'short', ...(new Date(t).getUTCMonth() === 0 || t === months[0] ? { year: '2-digit' } : {}) }).format(new Date(t))}</span>`).join('');
+  const rows = sch.steps.map(s => s.done
+    ? `<li class="tl-row is-done"><span class="tl-label">${checklistTitle(s.step.t)} <small>Fullført</small></span><span class="tl-track"></span></li>`
+    : `<li class="tl-row"><span class="tl-label">${checklistTitle(s.step.t)} <small>${fmtDayRange([s.from[0], s.to[1]])}</small></span><span class="tl-track"><i class="tl-span" style="left:${pos(s.from[0]).toFixed(2)}%;width:${(pos(s.to[1]) - pos(s.from[0])).toFixed(2)}%"></i><i class="tl-core" style="left:${pos(s.from[0]).toFixed(2)}%;width:${Math.max(0.6, pos(s.to[0]) - pos(s.from[0])).toFixed(2)}%"></i></span></li>`).join('');
+  const marks = `<i class="tl-mark tl-today" style="left:${pos(todayIso() > sch.anchor ? todayIso() : sch.anchor).toFixed(2)}%"><span>${sch.fromToday ? 'I dag' : 'Oppstart'}</span></i>` +
+    (vedtak ? `<i class="tl-mark tl-target" data-status="${sch.deadline?.status || ''}" style="left:${pos(vedtak).toFixed(2)}%"><span>Ønsket vedtak</span></i>` : '');
+  const grid = months.filter((_, i) => i % step === 0).map(t => `<i class="tl-grid" style="left:${((t - t0) / span * 100).toFixed(2)}%"></i>`).join('');
+  return `<div class="tl-axis" aria-hidden="true">${ticks}</div><div class="tl-body"><div class="tl-marks tl-gridlayer" aria-hidden="true">${grid}</div><ol class="tl-rows">${rows}</ol><div class="tl-marks" aria-hidden="true">${marks}</div></div>` +
+    `<p class="tl-legend"><i class="tl-core"></i> korteste anslag <i class="tl-span"></i> lengste anslag</p>`;
+}
+
 function updateSchedule() {
   const box = $('#advice-neste');
   if (!currentAdvice || !box) return;
@@ -99,6 +126,8 @@ function updateSchedule() {
     const el = document.querySelector(`#out .step-date[data-sk="${CSS.escape(s.key)}"]`);
     if (el) el.textContent = s.done ? 'Fullført' : 'ferdig ca. ' + fmtDayRange(s.to);
   });
+  const tl = $('#timeline');
+  if (tl) tl.innerHTML = renderTimeline(sch, sch.deadline ? sch.deadline.vedtak : null);
   $('#ov-when').textContent = sch.forecast ? fmtMonthRange(sch.forecast) : 'Fullført';
   $('#ov-when-note').textContent = sch.forecast ? `${fmtT(sch.weeks[0], sch.weeks[1])} igjen, grovt anslag` : 'alle prosessteg er krysset av';
   const tile = document.querySelector('.ov-tile[data-ov="when"]');
@@ -130,6 +159,32 @@ function finishPrint() {
 }
 addEventListener('beforeprint', preparePrint);
 addEventListener('afterprint', finishPrint);
+
+// Seksjonsmenyen: viser at den kan rulles, og markerer delen du leser.
+let sectionObserver = null;
+function wireSectionNav() {
+  const nav = document.querySelector('#out > .advice-sections');
+  if (!nav) return;
+  const edges = () => {
+    nav.classList.toggle('more-left', nav.scrollLeft > 4);
+    nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+  };
+  nav.addEventListener('scroll', edges, { passive: true });
+  new ResizeObserver(edges).observe(nav);
+  edges();
+  sectionObserver?.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  const buttons = new Map([...nav.querySelectorAll('[data-section]')].map(b => [b.dataset.section, b]));
+  const visible = new Set();
+  sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { const id = e.target.id.replace('advice-', ''); e.isIntersecting ? visible.add(id) : visible.delete(id); });
+    const current = ADVICE_SECTIONS.map(([id]) => id).find(id => visible.has(id));
+    buttons.forEach((b, id) => b.toggleAttribute('aria-current', id === current));
+    const btn = buttons.get(current);
+    if (btn && (btn.offsetLeft < nav.scrollLeft || btn.offsetLeft + btn.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollTo({ left: btn.offsetLeft - 24, behavior: 'smooth' });
+  }, { rootMargin: '-80px 0px -55% 0px' });
+  buttons.forEach((_, id) => { const el = document.getElementById('advice-' + id); if (el) sectionObserver.observe(el); });
+}
 
 function renderSectionNav() {
   const present = ADVICE_SECTIONS.filter(([id]) => document.getElementById('advice-' + id));
@@ -169,18 +224,69 @@ function render() {
     (project ? projectHeading(project, p) : `<h2>${p.navn}<span class="ref">${p.r}</span></h2>`) + `<p class="sub">${p.beskrivelse}</p>${project ? `<p class="project-plan-ref">${esc(p.r)}</p>` : ''}` +
     `<section class="next-step" id="advice-neste" aria-live="polite" aria-label="Neste steg"></section>` +
     renderOverview(advice) +
-    `<div class="advice-toolbar"><button id="skriv-ut" type="button" class="link">Skriv ut / lagre som PDF</button><button id="alle" class="link">Åpne alle</button></div>` +
+    (sharedScenarioFrom !== undefined ? `<div class="shared-banner" role="status"><p><b>Delt scenario.</b> Du ser veiledningen fra en lenke. Ingen av prosjektene dine er endret.</p><div><button type="button" data-shared="save">Lagre som prosjekt</button>${sharedScenarioFrom ? '<button type="button" data-shared="back">Tilbake til mitt prosjekt</button>' : ''}</div></div>` : '') +
+    `<div class="advice-toolbar"><button id="kopier-lenke" type="button" class="link">Kopier lenke til scenarioet</button><button id="skriv-ut" type="button" class="link">Skriv ut / lagre som PDF</button><button id="alle" class="link">Åpne alle</button></div>` +
     foldedSection('Gjenkjent scenario', signal, 'scenario', true) +
     sec('Anbefalt prosess', checklist.steg.map(x => li(x, 'steg')), 'ol', 1, 'prosess') +
     renderWorkOrder(p) +
     sec('Utredninger og tema', checklist.utr.map(x => li(x, 'utr')), 'ul', 1, 'utredninger') +
     sec('Innhold i planforslaget', checklist.inn.map(x => li(x, 'inn')), 'ul', 1, 'innhold') +
+    `<details class="guide-fold drafts" id="advice-utkast" data-fold="utkast"><summary><span class="fold-title">Dokumentutkast</span><small>Fylt med opplysningene fra prosjektet</small></summary><div class="fold-content"><p>Last ned et utkast som åpnes i Word eller nettleseren. Gult markerte felt fyller du ut selv. Kontroller teksten mot regelverket og kommunens krav før bruk.</p><ul class="draft-list">${DraftEngine.KINDS.map(k => `<li><button type="button" data-draft="${k.id}">${k.navn}</button><span>${k.tekst}</span></li>`).join('')}</ul>${project ? '' : '<p class="note-hint">Opprett et prosjekt for å få med navn, kommune, eiendom og kontaktpersoner.</p>'}</div></details>` +
     renderTeam(p) +
     foldedSection('Risiko og fallgruver', risiko, 'risiko') +
     foldedSection('Veiledere og eksempeldokumenter', docs.map(x => `<li><div class="row">${a(x.t, x.u)}<span class="ref">${x.k}</span></div></li>`), 'ressurser');
   $('#advice-oversikt').insertAdjacentHTML('afterend', renderSectionNav());
+  wireSectionNav();
   wireToggle();
   updateProgress();
+}
+
+// Delt scenario fra lenke. undefined = ikke aktivt; ellers id-en til prosjektet som var aktivt (eller null).
+let sharedScenarioFrom = undefined;
+function applySharedLink() {
+  const sc = parseScenarioHash(location.hash, D);
+  if (!sc) return false;
+  history.replaceState(null, '', location.pathname + location.search + '#veileder');
+  sharedScenarioFrom = P.aktiv;
+  P.aktiv = null;
+  S.plan = sc.plan; S.akt = sc.akt; S.sel = new Set(sc.sel);
+  ST = { d: {}, t: null, n: {} };
+  mark(); render();
+  return true;
+}
+async function copyScenarioLink() {
+  const url = location.origin + location.pathname + '#' + scenarioToHash({ plan: S.plan, akt: S.akt, sel: S.sel });
+  try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert. Den inneholder bare valgene, ingen prosjektopplysninger.'); }
+  catch (e) { toast('Kopier lenken: ' + url); }
+}
+
+// Notateditor rett under punktet.
+function openNoteEditor(key) {
+  document.querySelector('#out .note-editor')?.remove();
+  const li = document.querySelector(`#out li[data-item="${CSS.escape(key)}"]`);
+  if (!li) return;
+  const note = (ST.n || {})[key] || { tekst: '', dato: '' };
+  li.querySelector(':scope > .item-note')?.setAttribute('hidden', '');
+  li.insertAdjacentHTML('beforeend', `<div class="note-editor" data-key="${esc(key)}"><label>Notat<textarea maxlength="${NOTE_MAX}" rows="2" placeholder="F.eks. varsel sendt, frist for innspill …">${esc(note.tekst)}</textarea></label><label>Dato<input type="date" value="${esc(note.dato)}"></label><div class="note-actions"><button type="button" data-note-action="save">Lagre notat</button>${note.tekst || note.dato ? '<button type="button" data-note-action="remove">Fjern</button>' : ''}<button type="button" data-note-action="cancel">Avbryt</button></div>${cur() ? '' : '<p class="note-hint">Notater lagres på prosjektet. Opprett et prosjekt for å ta vare på dem.</p>'}</div>`);
+  li.querySelector('.note-editor textarea').focus();
+}
+function saveNoteEditor(action) {
+  const ed = document.querySelector('#out .note-editor');
+  if (!ed) return;
+  const key = ed.dataset.key;
+  if (action !== 'cancel') {
+    ST.n = action === 'remove' ? setNote(ST.n || {}, key, '', '') : setNote(ST.n || {}, key, ed.querySelector('textarea').value, ed.querySelector('input').value);
+    ST.t = new Date().toISOString(); psave(1);
+  }
+  const li = ed.closest('li');
+  ed.remove();
+  const note = (ST.n || {})[key];
+  li.querySelector(':scope > .item-note')?.remove();
+  if (note) li.insertAdjacentHTML('beforeend', `<p class="item-note">${note.dato ? `<time datetime="${esc(note.dato)}">${fmtDay(note.dato)}</time> ` : ''}${esc(note.tekst)}</p>`);
+  const btn = li.querySelector('.note-btn');
+  btn.classList.toggle('has-note', !!note);
+  btn.focus();
+  if (action !== 'cancel') toast(action === 'remove' ? 'Notatet er fjernet.' : 'Notatet er lagret.');
 }
 
 function updateProgress() {
@@ -222,8 +328,31 @@ $('#out').addEventListener('change', e => {
   ST.t = new Date().toISOString(); psave(1); updateProgress();
 });
 $('#out').addEventListener('click', e => {
-  if (e.target.id === 'nullstill') { ST = { d: {}, t: null }; psave(1); render(); return; }
+  if (e.target.id === 'nullstill') { ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render(); return; }
   if (e.target.closest('#skriv-ut')) { print(); return; }
+  if (e.target.closest('#kopier-lenke')) { copyScenarioLink(); return; }
+  const draft = e.target.closest('[data-draft]');
+  if (draft) {
+    const project = cur() || { navn: '', info: {} };
+    const d = DraftEngine.build(draft.dataset.draft, D, { ...project, plan: S.plan, akt: S.akt, sel: [...S.sel] }, todayIso());
+    const url = URL.createObjectURL(new Blob([d.html], { type: 'text/html' })), link = document.createElement('a');
+    link.href = url; link.download = d.filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`«${d.title}» er lastet ned som utkast.`);
+    return;
+  }
+  const shared = e.target.closest('[data-shared]');
+  if (shared) {
+    const back = sharedScenarioFrom;
+    sharedScenarioFrom = undefined;
+    if (shared.dataset.shared === 'save') { render(); pdialog(null, true); }
+    else popen(back);
+    return;
+  }
+  const noteBtn = e.target.closest('.note-btn');
+  if (noteBtn) { e.preventDefault(); openNoteEditor(noteBtn.dataset.note); return; }
+  const noteForm = e.target.closest('[data-note-action]');
+  if (noteForm) { saveNoteEditor(noteForm.dataset.noteAction); return; }
   const doneBtn = e.target.closest('.next-done');
   if (doneBtn) {
     const box = document.querySelector(`#out .ck[data-k="${CSS.escape(doneBtn.dataset.k)}"]`);
