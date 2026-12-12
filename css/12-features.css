@@ -56,3 +56,53 @@ p.feedback a:hover{color:var(--ink)}
 li.search-flash{outline:2px solid var(--ok);outline-offset:3px;border-radius:6px;transition:outline-color 1.5s}
 @media(max-width:44rem){.search-dlg{margin:0 auto auto;max-height:100dvh;height:100dvh;width:100%;border-radius:0}.search-results{max-height:calc(100dvh - 60px)}}
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Tidslinje i oversikten */
+.timeline{--tl-label:38%;margin:12px 0 6px}
+.tl-axis{position:relative;height:18px;margin-left:var(--tl-label);font-size:.68rem;color:var(--muted)}
+.tl-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tl-axis span:first-child{transform:none}
+.tl-body{position:relative}
+.tl-rows{list-style:none;margin:0;padding:0}
+.tl-row{display:grid;grid-template-columns:var(--tl-label) 1fr;align-items:center;gap:0;min-height:30px;margin:0;border-top:1px solid var(--line)}
+.tl-row:last-child{border-bottom:1px solid var(--line)}
+.tl-label{padding:4px 12px 4px 0;font-size:.8rem;line-height:1.35;color:var(--ink)}
+.tl-label small{display:block;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-track{position:relative;height:100%;min-height:30px}
+.tl-marks.tl-gridlayer{top:0}
+.tl-grid{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.tl-rows{position:relative}
+.tl-track i{position:absolute;top:50%;height:10px;transform:translateY(-50%);border-radius:3px}
+i.tl-span{background:color-mix(in srgb,var(--ok) 28%,transparent)}
+i.tl-core{background:var(--ok)}
+.tl-row.is-done .tl-label{color:var(--muted);text-decoration:line-through}
+.tl-row.is-done .tl-label small{text-decoration:none}
+.tl-marks{position:absolute;top:-18px;bottom:0;left:var(--tl-label);right:0;pointer-events:none}
+.tl-mark{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--ink)}
+.tl-mark span{position:absolute;bottom:-18px;left:0;transform:translateX(-50%);padding:0 4px;font:500 .66rem/1.4 var(--sans);white-space:nowrap;background:var(--page);color:var(--ink);border-radius:3px}
+.tl-target{border-left-color:var(--ok)}
+.tl-target[data-status="stramt"]{border-left-color:var(--warn-line)}
+.tl-target[data-status="urealistisk"]{border-left-color:var(--danger)}
+.tl-target[data-status="urealistisk"] span{color:var(--danger)}
+.tl-legend{display:flex;align-items:center;gap:6px;margin:24px 0 0!important;font-size:.72rem!important}
+.tl-legend i{display:inline-block;width:18px;height:8px;border-radius:2px}
+.tl-legend i.tl-span{margin-left:10px}
+.tl-done{font-size:.86rem}
+@media(max-width:44rem){
+  .timeline{--tl-label:0%}
+  .tl-row{grid-template-columns:1fr;padding:4px 0}
+  .tl-label{padding:2px 0}
+  .tl-track{min-height:16px}
+  .tl-marks{top:-18px}
+}
+@media print{.tl-track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Hopp til innholdet: bare synlig ved tastaturfokus */
+.skip-link{position:absolute;top:8px;left:8px;z-index:200;transform:translateY(-200%);padding:8px 14px;background:var(--ink);color:var(--card);border-radius:8px}
+.skip-link:focus,.skip-link:focus-visible{transform:none}
+
+/* Seksjonsmenyen: tonet kant når den kan rulles, og markert aktiv del */
+#out>.advice-sections.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+#out>.advice-sections.more-left{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px);mask-image:linear-gradient(90deg,transparent,#000 48px)}
+#out>.advice-sections.more-left.more-right{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.advice-sections button[aria-current]{color:var(--ink);background:var(--card);border-color:var(--ok)}

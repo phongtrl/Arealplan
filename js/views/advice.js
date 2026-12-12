@@ -42,7 +42,6 @@ const ADVICE_SECTIONS = [
 
 function renderOverview(advice) {
   const { total, studies, alerts, steps, longest } = advice;
-  const bars = steps.map(x => `<i style="flex:${x.uk[1]}" title="${esc(x.t)}: ${x.uk[0]}–${x.uk[1]} uker"></i>`).join('');
   const tile = (label, value, note, id = '') => `<div class="ov-tile"${id ? ` data-ov="${id}"` : ''}><span class="ov-label">${label}</span><strong class="ov-value">${value}</strong><small class="ov-note">${note}</small></div>`;
   return `<section class="advice-overview" id="advice-oversikt" aria-label="Oversikt">` +
     `<div class="ov-tiles">` +
@@ -52,7 +51,7 @@ function renderOverview(advice) {
       tile('Varsler', String(alerts.length), alerts.length ? 'krever avklaring tidlig' : 'ingen særskilte funnet', alerts.length ? 'warn' : '') +
     `</div>` +
     `<div class="prog"><div class="bar"><i id="pbar"></i></div><p id="ptxt"></p><button id="nullstill" class="link">Nullstill avkryssing</button></div>` +
-    `<div class="tlbox"><p><b>Tidslinje per prosessteg</b> (${total[0]}–${total[1]} uker til vedtak)</p><div class="tlbar">${bars}</div><p id="rest"></p>` +
+    `<div class="tlbox"><p><b>Tidslinje per prosessteg</b> (${total[0]}–${total[1]} uker til vedtak)</p><div class="timeline" id="timeline"></div><p id="rest"></p>` +
     (longest ? `<p>Lengste utredning i dette scenarioet: <b>${esc(longest.navn)}</b> (+${longest.uker[0]}–${longest.uker[1]} uker).</p>` : '') +
     `<p>Grovt anslag. Utredningene antas å løpe parallelt, og den lengste styrer. Faktisk tid avhenger av kommunens kapasitet, kvaliteten på underlaget og eventuelle innsigelser.</p></div>` +
     `</section>`;
@@ -93,6 +92,30 @@ function renderNextStep(plan) {
     deadline + `<p class="next-basis">${basis}</p>`;
 }
 
+// Tidslinje: én rad per prosessteg, med korteste og lengste anslag, i dag og ønsket vedtak.
+function renderTimeline(sch, vedtak) {
+  if (sch.allDone) return '<p class="tl-done">Alle prosesstegene er fullført.</p>';
+  const day = iso => Date.parse(iso + 'T00:00:00Z');
+  const t0 = day(sch.anchor), ends = [day(sch.forecast[1]), vedtak ? day(vedtak) : 0];
+  const t1 = Math.max(...ends) + 7 * 86400000, span = t1 - t0;
+  const pos = iso => Math.max(0, Math.min(100, (day(iso) - t0) / span * 100));
+  const months = [];
+  for (let d = new Date(t0); d.getTime() <= t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    if (first >= t0) months.push(first);
+  }
+  const step = Math.max(1, Math.ceil(months.length / 8));
+  const ticks = months.filter((_, i) => i % step === 0).map(t => `<span style="left:${((t - t0) / span * 100).toFixed(2)}%">${new Intl.DateTimeFormat('nb-NO', { timeZone: 'UTC', month: 'short', ...(new Date(t).getUTCMonth() === 0 || t === months[0] ? { year: '2-digit' } : {}) }).format(new Date(t))}</span>`).join('');
+  const rows = sch.steps.map(s => s.done
+    ? `<li class="tl-row is-done"><span class="tl-label">${checklistTitle(s.step.t)} <small>Fullført</small></span><span class="tl-track"></span></li>`
+    : `<li class="tl-row"><span class="tl-label">${checklistTitle(s.step.t)} <small>${fmtDayRange([s.from[0], s.to[1]])}</small></span><span class="tl-track"><i class="tl-span" style="left:${pos(s.from[0]).toFixed(2)}%;width:${(pos(s.to[1]) - pos(s.from[0])).toFixed(2)}%"></i><i class="tl-core" style="left:${pos(s.from[0]).toFixed(2)}%;width:${Math.max(0.6, pos(s.to[0]) - pos(s.from[0])).toFixed(2)}%"></i></span></li>`).join('');
+  const marks = `<i class="tl-mark tl-today" style="left:${pos(todayIso() > sch.anchor ? todayIso() : sch.anchor).toFixed(2)}%"><span>${sch.fromToday ? 'I dag' : 'Oppstart'}</span></i>` +
+    (vedtak ? `<i class="tl-mark tl-target" data-status="${sch.deadline?.status || ''}" style="left:${pos(vedtak).toFixed(2)}%"><span>Ønsket vedtak</span></i>` : '');
+  const grid = months.filter((_, i) => i % step === 0).map(t => `<i class="tl-grid" style="left:${((t - t0) / span * 100).toFixed(2)}%"></i>`).join('');
+  return `<div class="tl-axis" aria-hidden="true">${ticks}</div><div class="tl-body"><div class="tl-marks tl-gridlayer" aria-hidden="true">${grid}</div><ol class="tl-rows">${rows}</ol><div class="tl-marks" aria-hidden="true">${marks}</div></div>` +
+    `<p class="tl-legend"><i class="tl-core"></i> korteste anslag <i class="tl-span"></i> lengste anslag</p>`;
+}
+
 function updateSchedule() {
   const box = $('#advice-neste');
   if (!currentAdvice || !box) return;
@@ -103,6 +126,8 @@ function updateSchedule() {
     const el = document.querySelector(`#out .step-date[data-sk="${CSS.escape(s.key)}"]`);
     if (el) el.textContent = s.done ? 'Fullført' : 'ferdig ca. ' + fmtDayRange(s.to);
   });
+  const tl = $('#timeline');
+  if (tl) tl.innerHTML = renderTimeline(sch, sch.deadline ? sch.deadline.vedtak : null);
   $('#ov-when').textContent = sch.forecast ? fmtMonthRange(sch.forecast) : 'Fullført';
   $('#ov-when-note').textContent = sch.forecast ? `${fmtT(sch.weeks[0], sch.weeks[1])} igjen, grovt anslag` : 'alle prosessteg er krysset av';
   const tile = document.querySelector('.ov-tile[data-ov="when"]');
@@ -134,6 +159,32 @@ function finishPrint() {
 }
 addEventListener('beforeprint', preparePrint);
 addEventListener('afterprint', finishPrint);
+
+// Seksjonsmenyen: viser at den kan rulles, og markerer delen du leser.
+let sectionObserver = null;
+function wireSectionNav() {
+  const nav = document.querySelector('#out > .advice-sections');
+  if (!nav) return;
+  const edges = () => {
+    nav.classList.toggle('more-left', nav.scrollLeft > 4);
+    nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+  };
+  nav.addEventListener('scroll', edges, { passive: true });
+  new ResizeObserver(edges).observe(nav);
+  edges();
+  sectionObserver?.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  const buttons = new Map([...nav.querySelectorAll('[data-section]')].map(b => [b.dataset.section, b]));
+  const visible = new Set();
+  sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { const id = e.target.id.replace('advice-', ''); e.isIntersecting ? visible.add(id) : visible.delete(id); });
+    const current = ADVICE_SECTIONS.map(([id]) => id).find(id => visible.has(id));
+    buttons.forEach((b, id) => b.toggleAttribute('aria-current', id === current));
+    const btn = buttons.get(current);
+    if (btn && (btn.offsetLeft < nav.scrollLeft || btn.offsetLeft + btn.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollTo({ left: btn.offsetLeft - 24, behavior: 'smooth' });
+  }, { rootMargin: '-80px 0px -55% 0px' });
+  buttons.forEach((_, id) => { const el = document.getElementById('advice-' + id); if (el) sectionObserver.observe(el); });
+}
 
 function renderSectionNav() {
   const present = ADVICE_SECTIONS.filter(([id]) => document.getElementById('advice-' + id));
@@ -184,6 +235,7 @@ function render() {
     foldedSection('Risiko og fallgruver', risiko, 'risiko') +
     foldedSection('Veiledere og eksempeldokumenter', docs.map(x => `<li><div class="row">${a(x.t, x.u)}<span class="ref">${x.k}</span></div></li>`), 'ressurser');
   $('#advice-oversikt').insertAdjacentHTML('afterend', renderSectionNav());
+  wireSectionNav();
   wireToggle();
   updateProgress();
 }

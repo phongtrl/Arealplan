@@ -1,7 +1,9 @@
 // Toppmeny, logo og Plankunnskap-menyen.
 const LOGO = '<img class="logo" src="APlogo.png" width="1536" height="1024" alt="" aria-hidden="true">';
 $('#mark').innerHTML = LOGO;
-$('#nav').innerHTML = `<a href="#veileder" data-p="veileder">Veileder</a><a href="#prosjekter" data-p="prosjekter" aria-label="Mine prosjekter"><span class="nav-projects-long">Mine prosjekter</span><span class="nav-projects-short" aria-hidden="true">Prosjekter</span></a><a href="#okonomi" data-p="okonomi">Økonomi</a><div class="dd"><button id="ddb" aria-expanded="false" aria-controls="ddm">Guider</button><div class="menu" id="ddm" hidden>${G.map(g => `<a href="#${g.id}" data-p="${g.id}">${g.navn}</a>`).join('')}</div></div>`;
+// Ikonene vises bare i fanelinjen nederst på mobil.
+const NAV_ICON = d => `<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+$('#nav').innerHTML = `<a href="#veileder" data-p="veileder">${NAV_ICON('M4 5h7v14H4zM13 5h7v6h-7zM13 13h7v6h-7z')}<span>Veileder</span></a><a href="#prosjekter" data-p="prosjekter" aria-label="Mine prosjekter">${NAV_ICON('M3 7h6l2 2h10v10H3z')}<span class="nav-projects-long">Mine prosjekter</span><span class="nav-projects-short" aria-hidden="true">Prosjekter</span></a><a href="#okonomi" data-p="okonomi">${NAV_ICON('M4 19V9M10 19V5M16 19v-7M22 19H2')}<span>Økonomi</span></a><div class="dd"><button id="ddb" aria-expanded="false" aria-controls="ddm">Guider</button><div class="menu" id="ddm" hidden>${G.map(g => `<a href="#${g.id}" data-p="${g.id}">${g.navn}</a>`).join('')}</div></div>`;
 const ddb = $('#ddb'), ddm = $('#ddm');
 const dd = open => { ddm.hidden = !open; ddb.setAttribute('aria-expanded', open); };
 ddb.onclick = () => dd(ddm.hidden);

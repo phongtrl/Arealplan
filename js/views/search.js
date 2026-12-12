@@ -50,3 +50,11 @@ function initSearch() {
   });
 }
 initSearch();
+
+// Universell utforming: hopp forbi menyen til innholdet på siden som vises.
+$('#skip-link').onclick = () => {
+  const main = [...document.querySelectorAll('body > main, body > article')].find(el => !el.hidden);
+  if (!main) return;
+  main.setAttribute('tabindex', '-1');
+  main.focus();
+};

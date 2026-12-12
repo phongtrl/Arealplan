@@ -15,6 +15,7 @@ const SHELL = [
   'css/10-print.css',
   'css/11-onboarding.css',
   'css/12-features.css',
+  'css/13-mobile-tabs.css',
   'build.js',
   'data/plan-data.js',
   'data/guides.js',

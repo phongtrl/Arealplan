@@ -216,7 +216,7 @@ function renderBackup() {
   $('#backup-download').disabled = !P.liste.length;
   const r = $('#backup-reminder');
   r.hidden = !st.due;
-  if (st.due) r.innerHTML = `${st.changed === 1 ? '1 prosjekt er' : st.changed + ' prosjekter er'} endret siden ${last ? 'siste sikkerhetskopi' : 'de ble opprettet'}. <button type="button" class="link" data-backup-now>Last ned sikkerhetskopi</button>`;
+  if (st.due) r.innerHTML = `${last ? `${st.changed === 1 ? '1 prosjekt er' : st.changed + ' prosjekter er'} endret siden siste sikkerhetskopi ${fmtD(last)}.` : 'Du har ikke tatt sikkerhetskopi av prosjektene dine ennå.'} <button type="button" class="link" data-backup-now>Last ned sikkerhetskopi</button>`;
 }
 function downloadBackup() {
   psave();
