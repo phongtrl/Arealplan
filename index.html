@@ -30,6 +30,7 @@
   <div class="tb">
     <a class="brand" href="#veileder"><span id="mark"></span><h1 class="wordmark"><strong>Areal</strong><span>plan</span></h1></a>
     <nav id="nav" class="tabs" aria-label="Sider"></nav>
+    <button id="search-open" class="icon search-open" type="button" aria-label="Søk (snarvei: /)" title="Søk (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <button id="install-app" class="install-app" type="button" aria-haspopup="dialog" aria-label="Installer app" title="Installer app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>Installer</span></button>
     <button id="tema" class="icon" aria-label="Bytt til mørk modus">
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -286,6 +287,10 @@
     <p class="share-copy-note">Kopien inneholder prosjektopplysninger, kontaktinformasjon, notater, fremdrift og lagret prosjektøkonomi. Ulagrede økonomiutkast deles ikke. Senere endringer synkroniseres ikke.</p><button id="share-choice-close" type="button">Lukk</button>
   </div>
 </dialog>
+<dialog id="search-dlg" class="search-dlg" aria-labelledby="search-title">
+  <div class="search-head"><h2 id="search-title" class="visually-hidden">Søk</h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search-input" type="search" placeholder="Søk i veiledning og Plankunnskap" aria-label="Søk i veiledning og Plankunnskap" autocomplete="off"><button id="search-close" type="button" class="link">Lukk</button></div>
+  <div id="search-results" class="search-results"></div>
+</dialog>
 <dialog id="install-dialog" aria-labelledby="install-title">
   <div class="install-content">
     <h2 id="install-title">Installer Arealplan</h2>
@@ -311,6 +316,7 @@
 <script src="js/engine/team.js"></script>
 <script src="js/engine/schedule.js"></script>
 <script src="js/engine/outlook.js"></script>
+<script src="js/engine/search.js"></script>
 <script src="js/engine/print-sheet.js"></script>
 <script src="js/engine/onboarding.js"></script>
 <script src="js/economy/economy-model.js"></script>
@@ -333,6 +339,7 @@
 <script src="js/shell/splash.js"></script>
 <script src="js/shell/install.js"></script>
 <script src="js/shell/layout.js"></script>
+<script src="js/views/search.js"></script>
 <script src="js/main.js"></script>
 <script src="js/ui/select-ui.js"></script>
 <script src="js/shell/app-updates.js"></script>
