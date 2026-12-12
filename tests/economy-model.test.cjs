@@ -5,3 +5,4 @@ const budget=M.validate({schema:1,budgetOre:1000000,reserveBp:1000,notes:'',item
 for(const invalid of [{...budget,schema:2},{...budget,budgetOre:-1},{...budget,reserveBp:10001},{...budget,budgetOre:1.5},{...budget,items:[item,item]},{...budget,items:[{...item,hours100:1000000,rateOre:M.MAX_MONEY}]}])assert.throws(()=>M.validate(invalid));
 assert.equal(M.totals({...M.empty(),budgetOre:0,items:[{...item,kind:'fixed',amountOre:100}]}).marginOre,-100);
 console.log('PASS Norwegian amounts, exact øre rounding, reserve, incomplete rows, separate actuals, zero budget and invalid import limits');
+

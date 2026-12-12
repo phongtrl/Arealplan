@@ -106,3 +106,11 @@ i.tl-core{background:var(--ok)}
 #out>.advice-sections.more-left{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px);mask-image:linear-gradient(90deg,transparent,#000 48px)}
 #out>.advice-sections.more-left.more-right{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 .advice-sections button[aria-current]{color:var(--ink);background:var(--card);border-color:var(--ok)}
+
+/* Dokumentutkast */
+.draft-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.draft-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}
+.draft-list button{padding:6px 14px;font:500 .82rem/1.3 var(--sans);border-radius:999px;border:1px solid var(--line-strong);background:var(--page);color:var(--ink);cursor:pointer}
+.draft-list button:hover{border-color:var(--ok)}
+.draft-list span{font-size:.8rem;color:var(--muted)}
+@media print{.drafts{display:none}}

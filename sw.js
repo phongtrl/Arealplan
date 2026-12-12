@@ -28,6 +28,7 @@ const SHELL = [
   'js/engine/schedule.js',
   'js/engine/outlook.js',
   'js/engine/search.js',
+  'js/engine/drafts.js',
   'js/engine/print-sheet.js',
   'js/engine/onboarding.js',
   'js/economy/economy-model.js',

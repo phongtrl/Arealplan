@@ -37,7 +37,7 @@ let currentAdvice = null;
 // Seksjonene i veiledningen, i visningsrekkefølge. Navigasjonen viser bare de som finnes.
 const ADVICE_SECTIONS = [
   ['neste', 'Neste steg'], ['oversikt', 'Oversikt'], ['scenario', 'Varsler'], ['prosess', 'Prosess'], ['utredninger', 'Utredninger'],
-  ['innhold', 'Planforslag'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
+  ['innhold', 'Planforslag'], ['utkast', 'Utkast'], ['team', 'Team'], ['risiko', 'Risiko'], ['ressurser', 'Kilder']
 ];
 
 function renderOverview(advice) {
@@ -231,6 +231,7 @@ function render() {
     renderWorkOrder(p) +
     sec('Utredninger og tema', checklist.utr.map(x => li(x, 'utr')), 'ul', 1, 'utredninger') +
     sec('Innhold i planforslaget', checklist.inn.map(x => li(x, 'inn')), 'ul', 1, 'innhold') +
+    `<details class="guide-fold drafts" id="advice-utkast" data-fold="utkast"><summary><span class="fold-title">Dokumentutkast</span><small>Fylt med opplysningene fra prosjektet</small></summary><div class="fold-content"><p>Last ned et utkast som åpnes i Word eller nettleseren. Gult markerte felt fyller du ut selv. Kontroller teksten mot regelverket og kommunens krav før bruk.</p><ul class="draft-list">${DraftEngine.KINDS.map(k => `<li><button type="button" data-draft="${k.id}">${k.navn}</button><span>${k.tekst}</span></li>`).join('')}</ul>${project ? '' : '<p class="note-hint">Opprett et prosjekt for å få med navn, kommune, eiendom og kontaktpersoner.</p>'}</div></details>` +
     renderTeam(p) +
     foldedSection('Risiko og fallgruver', risiko, 'risiko') +
     foldedSection('Veiledere og eksempeldokumenter', docs.map(x => `<li><div class="row">${a(x.t, x.u)}<span class="ref">${x.k}</span></div></li>`), 'ressurser');
@@ -330,6 +331,16 @@ $('#out').addEventListener('click', e => {
   if (e.target.id === 'nullstill') { ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render(); return; }
   if (e.target.closest('#skriv-ut')) { print(); return; }
   if (e.target.closest('#kopier-lenke')) { copyScenarioLink(); return; }
+  const draft = e.target.closest('[data-draft]');
+  if (draft) {
+    const project = cur() || { navn: '', info: {} };
+    const d = DraftEngine.build(draft.dataset.draft, D, { ...project, plan: S.plan, akt: S.akt, sel: [...S.sel] }, todayIso());
+    const url = URL.createObjectURL(new Blob([d.html], { type: 'text/html' })), link = document.createElement('a');
+    link.href = url; link.download = d.filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`«${d.title}» er lastet ned som utkast.`);
+    return;
+  }
   const shared = e.target.closest('[data-shared]');
   if (shared) {
     const back = sharedScenarioFrom;
