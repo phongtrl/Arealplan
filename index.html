@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/08-versions-window.css">
 <link rel="stylesheet" href="css/09-next-step.css">
 <link rel="stylesheet" href="css/10-print.css">
+<link rel="stylesheet" href="css/11-onboarding.css">
 <link rel="preload" href="APlogo.png" as="image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-light-180.png">
@@ -125,7 +126,7 @@
   </section>
 </article>
 <article id="howto" hidden aria-labelledby="howto-title">
-  <header class="howto-intro"><p class="eyebrow">Kom i gang</p><h2 id="howto-title">Hvordan bruke appen</h2><p>Fra de første valgene til et lagret prosjekt. Du kan utforske veiledningen før du oppretter et prosjekt.</p><a class="howto-start" href="#veileder">Åpne veilederen <span aria-hidden="true">→</span></a></header>
+  <header class="howto-intro"><p class="eyebrow">Kom i gang</p><h2 id="howto-title">Hvordan bruke appen</h2><p>Fra de første valgene til et lagret prosjekt. Du kan utforske veiledningen før du oppretter et prosjekt.</p><div class="howto-actions"><a class="howto-start" href="#veileder">Åpne veilederen <span aria-hidden="true">→</span></a><button type="button" class="howto-wizard" data-start-onboarding>Start veiviseren <span aria-hidden="true">→</span></button></div></header>
   <ol class="howto-steps">
     <li><h3>Velg utgangspunkt</h3><p>Åpne <b>Veileder</b>. Har du et prosjekt fra før, velger du det i prosjektvelgeren. Velg <b>Uten prosjekt</b> for å utforske et nytt scenario.</p></li>
     <li><h3>Tilpass prosjektvalgene</h3><p>Velg én <b>plantype</b> og eventuelt én <b>rolle</b>. Åpne Formål og Stedsforhold for å velge det som er relevant; her kan du velge flere alternativer. Du trenger ikke velge noe i alle kategoriene.</p><p class="howto-tip">Prøv «Start med et eksempel» hvis du vil se et ferdig utfylt scenario. Eksempelet erstatter de gjeldende scenariovalgene.</p></li>
@@ -257,6 +258,22 @@
     </div>
   </form>
 </dialog>
+<dialog id="onboarding" aria-labelledby="onboarding-title">
+  <form id="onboarding-form" novalidate>
+    <div class="dh">
+      <div><p class="eyebrow" id="onboarding-step">Spørsmål 1 av 4</p><h2 id="onboarding-title">Kom i gang</h2></div>
+      <button type="button" class="icon" id="onboarding-x" aria-label="Lukk veiviseren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="onboarding-progress" id="onboarding-progress" aria-hidden="true"></div>
+    <div class="dbody onboarding-body" id="onboarding-body"></div>
+    <div class="df onboarding-actions">
+      <button type="button" id="onboarding-back">Tilbake</button>
+      <span class="sp"></span>
+      <button type="button" id="onboarding-skip">Hopp over</button>
+      <button type="submit" class="pri" id="onboarding-next">Neste</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="share-choice" aria-labelledby="share-choice-title">
   <div class="share-choice-content"><p class="eyebrow">Del en prosjektkopi</p><h2 id="share-choice-title">Hvordan vil du dele?</h2><p id="share-filename"></p>
     <div id="share-options"><button id="download-project" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span><strong>Last ned JSON</strong><small>Lagre prosjektfilen og send den videre selv.</small></span></button><button id="email-project" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span><strong>Send på e-post</strong><small>Velg e-postappen i enhetens delingsmeny. JSON-filen følger med.</small></span></button></div>
@@ -289,6 +306,7 @@
 <script src="js/engine/team.js"></script>
 <script src="js/engine/schedule.js"></script>
 <script src="js/engine/print-sheet.js"></script>
+<script src="js/engine/onboarding.js"></script>
 <script src="js/economy/economy-model.js"></script>
 <script src="js/state/project-schema.js"></script>
 <script src="js/state/store.js"></script>
@@ -299,6 +317,7 @@
 <script src="js/views/advice.js"></script>
 <script src="js/views/knowledge.js"></script>
 <script src="js/views/versions.js"></script>
+<script src="js/views/onboarding.js"></script>
 <script src="js/shell/theme.js"></script>
 <script src="js/shell/nav.js"></script>
 <script src="js/shell/router.js"></script>

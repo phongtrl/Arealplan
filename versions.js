@@ -1,6 +1,16 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.11.0',
+    title: 'Kom i gang med veiviseren',
+    description: 'Nye brukere kommer i gang med fire korte spørsmål, ett om gangen.',
+    changes: [
+      'Første gang appen åpnes uten prosjekter, starter en veiviser: plantype, rolle, formål og stedsforhold, ett spørsmål per skjerm. Du kan hoppe over spørsmål og gå tilbake.',
+      'Til slutt kan du gi prosjektet et navn. «Vis veiledningen» oppretter prosjektet og viser veiledningen for valgene dine.',
+      'Veiviseren kan åpnes igjen fra «Hvordan bruke appen» og fra Mine prosjekter med «Nytt prosjekt med veiviser». Har du prosjekter fra før, vises den ikke av seg selv.'
+    ]
+  },
+  {
     version: '1.10.0',
     title: 'Skriv ut eller lagre som PDF',
     description: 'Ta med status og plan for prosjektet som én ryddig utskrift eller PDF.',

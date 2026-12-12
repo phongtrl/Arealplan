@@ -104,7 +104,7 @@ function renderProj() {
   $('#view-projects').setAttribute('aria-pressed', !projectArchiveView);
   $('#view-archive').setAttribute('aria-pressed', projectArchiveView);
   $('#archive-completed').hidden = projectArchiveView || !P.liste.some(p => isClosed(p) && !p.arkivert);
-  const ny = '<button class="pcard pnew project-action-card" data-ny="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Opprett nytt prosjekt</span><small>Start et nytt planarbeid</small></button><button id="import-project" class="pcard pimport project-action-card" type="button" data-import="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>Importer prosjekt</span><small>Åpne en delt prosjektfil</small></button>';
+  const ny = '<button class="pcard pnew project-action-card" data-ny="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Opprett nytt prosjekt</span><small>Start et nytt planarbeid</small></button><button class="pcard pwizard project-action-card" type="button" data-wizard="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M15 5h4v4M5 9V5M3 7h4M9 19H5M7 17v4"/></svg><span>Nytt prosjekt med veiviser</span><small>Svar på fire korte spørsmål</small></button><button id="import-project" class="pcard pimport project-action-card" type="button" data-import="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>Importer prosjekt</span><small>Åpne en delt prosjektfil</small></button>';
   $('#plist').innerHTML = (projectArchiveView ? '' : ny) + (list.length ? list.map(p => {
     const i = p.info || {}, pl = D.plantyper.find(x => x.id === p.plan), n = Object.keys(p.d || {}).length;
     const meta = [i.oppdragsgiver, i.kommune].filter(Boolean).map(esc).join(' · ');
@@ -208,6 +208,7 @@ function initProj() {
     const b = e.target.closest('.pcard'); if (!b) return;
     if (b.dataset.import) { $('#project-file').click(); return; }
     if (b.dataset.ny) { pdialog(null); return; }
+    if (b.dataset.wizard) { openOnboarding(); return; }
     const project = P.liste.find(item => item.id === b.dataset.pid);
     if (!project) return;
     const action = e.target.closest('[data-card-action]');
