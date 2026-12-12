@@ -57,6 +57,7 @@ ved lasting. Nye filer legges inn i `index.html` og i `SHELL` i `sw.js`. Testene
 | `tests/data.test.cjs` | At fagdataene følger skjemaet og at alle henvisninger finnes |
 | `tests/release.test.cjs` | Versjon, cache-generasjon og offline-listen henger sammen |
 | `tests/print-sheet.test.cjs` | Topptekst og tittel på utskriften av veiledningen |
+| `tests/onboarding.test.cjs` | Veiviseren «Kom i gang»: rekkefølge, valg, hopp over, hva som opprettes og når den vises |
 | `tests/economy-model.test.cjs` | Beløp, avrunding og grenser i økonomien |
 | `tests/e2e/smoke.mjs` | Hovedsidene i ekte nettleser, utskriftsvisningen, uten JavaScript-feil |
 

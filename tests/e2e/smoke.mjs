@@ -28,8 +28,10 @@ const problems = [];
 let failed = 0;
 const check = (ok, message) => { console.log((ok ? 'PASS ' : 'FAIL ') + message); if (!ok) failed++; };
 
-async function page(hash, width = 1400) {
+async function page(hash, width = 1400, { firstVisit = false } = {}) {
   const pg = await browser.newPage({ viewport: { width, height: 900 } });
+  // Veiviseren åpner seg ved første besøk. De vanlige sjekkene later som den er vist før.
+  if (!firstVisit) await pg.addInitScript(() => localStorage.setItem('a101:veiviser-vist', '1'));
   pg.on('pageerror', e => problems.push(`${hash} ${width}px: ${e.message}`));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`${hash} ${width}px: ${m.text()}`); });
   await pg.goto(base + hash);
@@ -90,6 +92,8 @@ await pg.goto(base + '#veileder');
 await pg.evaluate(() => document.querySelector('#splash')?.remove());
 await pg.waitForTimeout(300);
 check((await pg.locator('#project-picker-name').textContent()).includes('Eldre prosjekt'), 'Lagret prosjekt åpnes som aktivt prosjekt');
+await pg.waitForTimeout(400);
+check(!(await pg.locator('#onboarding').evaluate(d => d.open)), 'Veiviseren åpnes ikke av seg selv for brukere med prosjekter');
 check(await pg.locator('#out .ck[data-k="steg:Planinitiativ og oppstartsmøte"]').isChecked(), 'Lagrede avkrysninger beholdes');
 check((await pg.locator('#advice-neste').getAttribute('data-status')) === 'urealistisk', 'Urealistisk ønsket vedtak varsles');
 await snap(pg, 'prosjekt-frist');
@@ -132,6 +136,74 @@ check((await pg.locator('#out .ck:checked').count()) === 2, 'Ny avkrysning lagre
 const stored = await pg.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')));
 check(stored.liste[0].info.kommune === 'Trondheim' && stored.liste[0].sel.length === 2, 'Prosjektdata er uendret etter lagring');
 await ctx.close();
+
+// Veiviseren «Kom i gang»: første besøk uten prosjekter, bare med tastatur.
+pg = await page('#veileder', 1400, { firstVisit: true });
+await pg.waitForTimeout(300);
+const wizard = pg.locator('#onboarding');
+check(await wizard.evaluate(d => d.open), 'Veiviseren åpnes første gang uten prosjekter');
+check((await pg.locator('#onboarding-step').textContent()) === 'Spørsmål 1 av 4' && /plantype/.test(await pg.locator('#onboarding-title').textContent()), 'Første spørsmål er plantype');
+check(await pg.evaluate(() => document.activeElement?.dataset.option === 'detalj'), 'Fokus står på første alternativ');
+await pg.keyboard.press('Enter');
+check((await pg.locator('[data-option="detalj"]').getAttribute('aria-pressed')) === 'true', 'Enter velger plantypen');
+const tabTo = async selector => { for (let i = 0; i < 12 && !(await pg.evaluate(s => document.activeElement?.matches(s), selector)); i++) await pg.keyboard.press('Tab'); };
+await tabTo('#onboarding-next'); await pg.keyboard.press('Enter');
+check(/rolle/.test(await pg.locator('#onboarding-title').textContent()), 'Neste går til rolle');
+await tabTo('#onboarding-skip'); await pg.keyboard.press('Enter');
+check(/brukes til/.test(await pg.locator('#onboarding-title').textContent()), '«Hopp over» går til formål');
+await tabTo('#onboarding-back'); await pg.keyboard.press('Enter');
+check(/rolle/.test(await pg.locator('#onboarding-title').textContent()), '«Tilbake» går til forrige spørsmål');
+await pg.locator('[data-option="konsulent"]').focus(); await pg.keyboard.press('Space');
+await tabTo('#onboarding-next'); await pg.keyboard.press('Enter');
+await pg.locator('[data-option="bolig"]').focus(); await pg.keyboard.press('ArrowDown');
+check(await pg.evaluate(() => document.activeElement?.dataset.option === 'fortetting'), 'Piltaster flytter mellom alternativene');
+await pg.keyboard.press('Enter');
+await tabTo('#onboarding-next'); await pg.keyboard.press('Enter');
+await pg.locator('[data-option="flom"]').click();
+await pg.locator('#onboarding-next').click();
+check(await pg.evaluate(() => document.activeElement?.id === 'onboarding-navn') && (await pg.locator('#onboarding-next').textContent()) === 'Vis veiledningen', 'Til slutt: prosjektnavn og «Vis veiledningen»');
+check(/Detaljregulering · Konsulent · Fortetting · Flom/.test(await pg.locator('.onboarding-summary').textContent()), 'Oppsummeringen viser valgene');
+await pg.keyboard.type('Storgata <12>');
+await pg.keyboard.press('Enter');
+await pg.waitForTimeout(300);
+check(!(await wizard.evaluate(d => d.open)) && (await pg.locator('#project-picker-name').textContent()) === 'Storgata <12>', '«Vis veiledningen» oppretter prosjektet og gjør det aktivt');
+check((await pg.locator('#out .project-main-title').textContent()) === 'Storgata <12>' && (await pg.locator('#plan-summary').textContent()) === 'Detaljregulering' && (await pg.locator('#sted-summary').textContent()) === 'Flom og overvann', 'Veiledningen viser prosjektet og valgene fra veiviseren');
+const created = await pg.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')));
+const cp = created.liste[0];
+check(created.liste.length === 1 && created.aktiv === cp.id && cp.plan === 'detalj' && cp.akt === 'konsulent' && cp.sel.join() === 'fortetting,flom' && cp.info.status === 'Planlegging' && /^\d{4}-\d{2}-\d{2}$/.test(cp.info.start), 'Prosjektet lagres i samme format som prosjektdialogen');
+await pg.reload();
+await pg.evaluate(() => document.querySelector('#splash')?.remove());
+await pg.waitForTimeout(400);
+check(!(await wizard.evaluate(d => d.open)), 'Veiviseren vises ikke igjen etter første gang');
+// Fra Mine prosjekter og brukerveiledningen
+await pg.goto(base + '#prosjekter');
+await pg.waitForTimeout(200);
+await pg.locator('[data-wizard]').click();
+check(await wizard.evaluate(d => d.open) && (await pg.locator('#onboarding-step').textContent()) === 'Spørsmål 1 av 4', '«Nytt prosjekt med veiviser» åpner veiviseren fra start');
+await snap(pg, 'veiviser');
+await pg.keyboard.press('Escape');
+check(!(await wizard.evaluate(d => d.open)), 'Escape lukker veiviseren');
+await pg.goto(base + '#bruk');
+await pg.waitForTimeout(200);
+await pg.locator('#howto [data-start-onboarding]').click();
+check(await wizard.evaluate(d => d.open), '«Start veiviseren» i brukerveiledningen åpner veiviseren');
+await pg.locator('#onboarding-x').click();
+check((await pg.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')).liste.length)) === 1, 'Å lukke veiviseren oppretter ikke prosjekt');
+await pg.close();
+
+// Veiviseren på mobil: alt hoppes over, veiledningen vises etterpå.
+pg = await page('#veileder', 390, { firstVisit: true });
+await pg.waitForTimeout(300);
+const box = await pg.locator('#onboarding').boundingBox();
+check(box && box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 900, 'Veiviseren får plass på mobil');
+const mobileFits = await pg.evaluate(() => [...document.querySelectorAll('#onboarding-back, #onboarding-skip, #onboarding-next')].filter(b => !b.hidden).every(b => b.getBoundingClientRect().right <= innerWidth));
+check(mobileFits, 'Knappene i veiviseren får plass på mobil');
+await snap(pg, 'veiviser-mobil');
+for (let i = 0; i < 4; i++) await pg.locator('#onboarding-skip').click();
+await pg.locator('#onboarding-next').click();
+await pg.waitForTimeout(700);
+check((await pg.locator('#show-advice').getAttribute('aria-pressed')) === 'true' && (await pg.locator('#project-picker-name').textContent()) === 'Nytt prosjekt', 'På mobil vises veiledningen for det nye prosjektet');
+await pg.close();
 
 // Versjoner: fast vindu med rulling inne i kortet.
 for (const width of [1400, 390]) {
