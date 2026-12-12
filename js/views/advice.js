@@ -7,7 +7,8 @@ const li = (i, grp) => {
   const d = (i.w ? `<p>${i.w}</p>` : '') + (i.f ? `<p class="fall"><b>Fallgruve:</b> ${i.f}</p>` : '') +
     (i.ex ? `<p class="exm"><b>Eksempel:</b> ${i.ex}</p>` : '') +
     (i.utl ? `<div class="utl"><p>Utredninger som skal inngå i planforslaget</p><ul>${i.utl.map(n => { const k = GK.find(([re]) => re.test(n)), g = k && G.find(x => x.id === k[1]); return `<li>${g ? `<a href="#${g.id}">${n}</a>` : n}</li>`; }).join('')}</ul></div>` : '') +
-    (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '');
+    (lk.length ? `<p class="lenker">${lk.join('')}</p>` : '') +
+    `<p class="feedback"><a href="${feedbackMailto(checklistTitle(i.t), window.APP_BUILD?.version)}">Meld fra om feil eller utdatert råd</a></p>`;
   const key = grp + ':' + i.t;
   const note = (ST.n || {})[key];
   const noteBtn = `<button type="button" class="note-btn${note ? ' has-note' : ''}" data-note="${esc(key)}" aria-label="${note ? 'Endre notat' : 'Legg til notat'}: ${esc(checklistTitle(i.t))}" title="${note ? 'Endre notat' : 'Legg til notat og dato'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5"/></svg></button>`;
@@ -172,7 +173,8 @@ function render() {
     (project ? projectHeading(project, p) : `<h2>${p.navn}<span class="ref">${p.r}</span></h2>`) + `<p class="sub">${p.beskrivelse}</p>${project ? `<p class="project-plan-ref">${esc(p.r)}</p>` : ''}` +
     `<section class="next-step" id="advice-neste" aria-live="polite" aria-label="Neste steg"></section>` +
     renderOverview(advice) +
-    `<div class="advice-toolbar"><button id="skriv-ut" type="button" class="link">Skriv ut / lagre som PDF</button><button id="alle" class="link">Åpne alle</button></div>` +
+    (sharedScenarioFrom !== undefined ? `<div class="shared-banner" role="status"><p><b>Delt scenario.</b> Du ser veiledningen fra en lenke. Ingen av prosjektene dine er endret.</p><div><button type="button" data-shared="save">Lagre som prosjekt</button>${sharedScenarioFrom ? '<button type="button" data-shared="back">Tilbake til mitt prosjekt</button>' : ''}</div></div>` : '') +
+    `<div class="advice-toolbar"><button id="kopier-lenke" type="button" class="link">Kopier lenke til scenarioet</button><button id="skriv-ut" type="button" class="link">Skriv ut / lagre som PDF</button><button id="alle" class="link">Åpne alle</button></div>` +
     foldedSection('Gjenkjent scenario', signal, 'scenario', true) +
     sec('Anbefalt prosess', checklist.steg.map(x => li(x, 'steg')), 'ol', 1, 'prosess') +
     renderWorkOrder(p) +
@@ -184,6 +186,25 @@ function render() {
   $('#advice-oversikt').insertAdjacentHTML('afterend', renderSectionNav());
   wireToggle();
   updateProgress();
+}
+
+// Delt scenario fra lenke. undefined = ikke aktivt; ellers id-en til prosjektet som var aktivt (eller null).
+let sharedScenarioFrom = undefined;
+function applySharedLink() {
+  const sc = parseScenarioHash(location.hash, D);
+  if (!sc) return false;
+  history.replaceState(null, '', location.pathname + location.search + '#veileder');
+  sharedScenarioFrom = P.aktiv;
+  P.aktiv = null;
+  S.plan = sc.plan; S.akt = sc.akt; S.sel = new Set(sc.sel);
+  ST = { d: {}, t: null, n: {} };
+  mark(); render();
+  return true;
+}
+async function copyScenarioLink() {
+  const url = location.origin + location.pathname + '#' + scenarioToHash({ plan: S.plan, akt: S.akt, sel: S.sel });
+  try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert. Den inneholder bare valgene, ingen prosjektopplysninger.'); }
+  catch (e) { toast('Kopier lenken: ' + url); }
 }
 
 // Notateditor rett under punktet.
@@ -256,6 +277,15 @@ $('#out').addEventListener('change', e => {
 $('#out').addEventListener('click', e => {
   if (e.target.id === 'nullstill') { ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render(); return; }
   if (e.target.closest('#skriv-ut')) { print(); return; }
+  if (e.target.closest('#kopier-lenke')) { copyScenarioLink(); return; }
+  const shared = e.target.closest('[data-shared]');
+  if (shared) {
+    const back = sharedScenarioFrom;
+    sharedScenarioFrom = undefined;
+    if (shared.dataset.shared === 'save') { render(); pdialog(null, true); }
+    else popen(back);
+    return;
+  }
   const noteBtn = e.target.closest('.note-btn');
   if (noteBtn) { e.preventDefault(); openNoteEditor(noteBtn.dataset.note); return; }
   const noteForm = e.target.closest('[data-note-action]');

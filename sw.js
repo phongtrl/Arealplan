@@ -34,6 +34,7 @@ const SHELL = [
   'js/state/project-file.js',
   'js/state/backup.js',
   'js/state/notes.js',
+  'js/state/share-link.js',
   'js/economy/economy-ui.js',
   'js/views/scenario-panel.js',
   'js/views/projects.js',
