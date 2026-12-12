@@ -123,6 +123,7 @@ check(printed.hidden, 'Utskriften skjuler meny, knapper, seksjonsmeny og bunnmen
 check(closedBefore > 0 && printed.closed === 0, 'Lukkede deler skrives ut åpne');
 check(printed.docTitle.startsWith('2026-014 – Eldre prosjekt'), 'PDF-en får prosjektnavnet som tittel');
 const pdf = await pg.pdf({ format: 'A4', preferCSSPageSize: true });
+if (process.env.SCREENSHOTS) fs.writeFileSync(process.env.SCREENSHOTS + '/print.pdf', pdf);
 const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 check(pages >= 1 && pages <= 2, `Typisk prosjekt får plass på 1–2 A4-sider (${pages})`);
 await pg.emulateMedia({ media: 'screen' });
@@ -224,6 +225,79 @@ for (const width of [1400, 390]) {
   const layout = await pg.evaluate(() => { const v = document.querySelector('#versions'); return { page: document.documentElement.scrollHeight <= innerHeight + 1, inner: v.scrollHeight > v.clientHeight, footer: document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight + 1 }; });
   check(layout.page && layout.inner && layout.footer, `Versjoner holder fast vindu og ruller innvendig (${width}px)`);
   await pg.close();
+}
+
+// v1.13: notater, delbar lenke, søk, tidslinje, utkast, økonomi og mobilfaner.
+{
+  const ctx2 = await browser.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
+  await ctx2.addInitScript(() => {
+    localStorage.setItem('a101:veiviser-vist', '1');
+    if (localStorage.getItem('a101:prosjekter')) return;
+    localStorage.setItem('a101:prosjekter', JSON.stringify({ aktiv: 'n1', liste: [{ id: 'n1', navn: 'Notatprosjekt', plan: 'detalj', akt: 'konsulent', sel: ['bolig', 'flom'], d: {}, t: null, opprettet: '2026-12-01T10:00:00.000Z', endret: '2026-12-01T10:00:00.000Z', info: { status: 'Pågår', kommune: 'Trondheim', start: '2026-12-01', vedtak: '2027-12-01' } }] }));
+  });
+  const p2 = await ctx2.newPage();
+  p2.on('pageerror', e => problems.push(`v1.13: ${e.message}`));
+  await p2.goto(base + '#veileder');
+  await p2.evaluate(() => document.querySelector('#splash')?.remove());
+  await p2.waitForTimeout(300);
+  // Notat
+  const key = 'steg:Varsel om oppstart';
+  await p2.locator(`#out li[data-item="${key}"] .note-btn`).click();
+  await p2.locator('#out .note-editor textarea').fill('Varsel sendt til naboer');
+  await p2.locator('#out .note-editor input[type=date]').fill('2027-01-12');
+  await p2.locator('#out [data-note-action="save"]').click();
+  await p2.reload(); await p2.evaluate(() => document.querySelector('#splash')?.remove()); await p2.waitForTimeout(300);
+  check((await p2.locator(`#out li[data-item="${key}"] .item-note`).textContent()).includes('12.01.2027 Varsel sendt til naboer'), 'Notat og dato lagres på punktet');
+  const savedNotes = await p2.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')).liste[0].notes);
+  check(savedNotes?.[key]?.tekst === 'Varsel sendt til naboer', 'Notatet lagres i prosjektet');
+  // Tidslinje
+  check((await p2.locator('#timeline .tl-row').count()) >= 4 && await p2.locator('#timeline .tl-target').isVisible(), 'Tidslinjen viser stegene og ønsket vedtak');
+  // Søk
+  await p2.keyboard.press('/');
+  await p2.locator('#search-input').fill('støy');
+  await p2.waitForTimeout(150);
+  check((await p2.locator('#search-results li').count()) > 0, 'Søk gir treff');
+  await p2.keyboard.press('Escape');
+  // Utkast
+  await p2.locator('#advice-utkast summary').click();
+  const [dl] = await Promise.all([p2.waitForEvent('download'), p2.locator('[data-draft="planinitiativ"]').click()]);
+  const html = fs.readFileSync(await dl.path(), 'utf8');
+  check(html.includes('Notatprosjekt') && html.includes('l) '), 'Planinitiativ lastes ned med prosjektdata');
+  // Tilbakemelding
+  check((await p2.locator('#out p.feedback a').first().getAttribute('href')).startsWith('mailto:'), 'Tilbakemeldingslenke finnes');
+  // Delbar lenke
+  await p2.goto(base + '#veileder?plan=omr&akt=kommune&sel=samferdsel,kvikk');
+  await p2.waitForTimeout(300);
+  check(await p2.locator('.shared-banner').isVisible() && (await p2.locator('#out').textContent()).includes('Områderegulering'), 'Delt lenke viser scenarioet');
+  const after = await p2.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')).liste[0]);
+  check(after.plan === 'detalj' && after.sel.join() === 'bolig,flom', 'Delt lenke endrer ikke prosjektet');
+  await p2.locator('[data-shared="back"]').click();
+  await p2.waitForTimeout(200);
+  check((await p2.locator('#project-picker-name').textContent()).includes('Notatprosjekt'), 'Tilbake til mitt prosjekt');
+  // Økonomi koblet til steg
+  await p2.goto(base + '#okonomi'); await p2.waitForTimeout(300);
+  await p2.locator('[name=budget]').fill('100000');
+  await p2.locator('#economy-add').click();
+  const pick = (name, fn) => p2.evaluate(([n, f]) => { const s = document.querySelector(`[name=${n}]`); s.value = f === 1 ? s.options[1].value : f; s.dispatchEvent(new Event('change', { bubbles: true })); }, [name, fn]);
+  await pick('item-step', 1);
+  await pick('item-kind', 'fixed');
+  await p2.waitForTimeout(150);
+  await p2.locator('[name=item-amount]').fill('40000');
+  await p2.locator('[name=item-spent]').fill('60000');
+  await p2.locator('[name=item-spent]').dispatchEvent('input');
+  await p2.waitForTimeout(200);
+  check(await p2.locator('.economy-progress.is-warn').isVisible(), 'Økonomien varsler når forbruket ligger foran fremdriften');
+  await snap(p2, 'okonomi-fremdrift');
+  await ctx2.close();
+}
+{
+  const p3 = await page('#veileder', 390);
+  const bar = await p3.locator('#nav').boundingBox();
+  check(bar && bar.y + bar.height >= 900 - 2, 'Mobil: fanelinjen ligger nederst');
+  await p3.locator('#nav a[data-p="prosjekter"]').click();
+  await p3.waitForTimeout(200);
+  check(await p3.locator('#prosjekter').isVisible(), 'Mobil: fanelinjen navigerer');
+  await p3.close();
 }
 
 // Mobil

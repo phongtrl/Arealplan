@@ -1,7 +1,7 @@
 /* Mobil: fast fanelinje nederst med ikoner, og mer plass til innholdet i veilederen.
    Desktop er uendret. Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
 .nav-ico{display:none}
-@media(max-width:55.999rem){
+@media screen and (max-width:55.999rem){
   :root{--tabbar-h:58px}
   body{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;order:initial;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:3px 4px env(safe-area-inset-bottom,0px);background:var(--page);border-top:1px solid var(--line)}
@@ -20,4 +20,3 @@
   body:has(#versions:not([hidden]))>footer{display:none}
   body:has(#veileder:not([hidden])){height:var(--app-viewport-height,100dvh)}
 }
-@media print{.tabs{position:static}}

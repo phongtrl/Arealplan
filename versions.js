@@ -1,6 +1,23 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.13.0',
+    title: 'Notater, søk, tidslinje og dokumentutkast',
+    description: 'Arbeidet med planen kan nå dokumenteres, deles og følges opp i appen.',
+    changes: [
+      'Skriv et kort notat og sett en dato på hvert punkt i sjekklisten, for eksempel «Varsel sendt 12.01». Notatene følger med i delte prosjektfiler og i utskriften.',
+      'Kopier en lenke til scenarioet (plantype, rolle og valg) og send den til en kollega. Den som åpner lenken ser veiledningen uten at egne prosjekter endres, og kan lagre scenarioet som nytt prosjekt.',
+      'Søk i hele veiledningen og Plankunnskap. Trykk / eller bruk søkeknappen øverst.',
+      'Ny tidslinje viser hvert prosessteg over tid, med dagens dato og ønsket vedtak markert.',
+      'Last ned utkast til varsel om oppstart, planinitiativ, ROS-tabell og disposisjon for planbeskrivelse, fylt med opplysningene fra prosjektet. Utkastene åpnes i Word og må kontrolleres før bruk.',
+      'Kostnadsposter i Økonomi kan knyttes til prosessteg, og appen varsler hvis forbruket ligger klart foran fremdriften.',
+      'På mobil ligger menyen nå som faner nederst på skjermen.',
+      'Lang veiledning har en meny som viser hvor du er, og den nederste menyen kan rulles sidelengs.',
+      'Bedre kontrast på grå tekst, og en lenke for tastaturbrukere som hopper rett til innholdet.',
+      'Meld fra om feil eller utdatert fagstoff med lenken under hvert punkt og hver veileder.'
+    ]
+  },
+  {
     version: '1.12.0',
     title: 'Prosjektoversikt og sikkerhetskopi',
     description: 'Mine prosjekter viser hva som haster, og alle prosjekter kan sikkerhetskopieres til én fil.',

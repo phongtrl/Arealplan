@@ -28,6 +28,7 @@ function renderSearch() {
 function initSearch() {
   $('#search-open').onclick = openSearch;
   $('#search-input').oninput = renderSearch;
+  $('#search-input').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); $('#search-dlg').close(); } };
   $('#search-close').onclick = () => $('#search-dlg').close();
   $('#search-dlg').onclick = e => {
     if (e.target === e.currentTarget) { e.currentTarget.close(); return; }

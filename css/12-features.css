@@ -95,7 +95,7 @@ i.tl-core{background:var(--ok)}
   .tl-track{min-height:16px}
   .tl-marks{top:-18px}
 }
-@media print{.tl-track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.tl-track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.tl-row,.tl-track{min-height:12px}.tl-track i{height:6px}.tl-label{padding:0 10px 0 0;font-size:7pt;line-height:1.15}.tl-label small{display:none}.tl-axis{height:12px;font-size:6.5pt}.tl-mark span{font-size:6.5pt;bottom:-13px;padding:0 2px}.tl-legend{margin:14px 0 2px!important;font-size:7pt!important}.advice-overview .tlbox p{margin:1px 0;line-height:1.3}}
 
 /* Hopp til innholdet: bare synlig ved tastaturfokus */
 .skip-link{position:absolute;top:8px;left:8px;z-index:200;transform:translateY(-200%);padding:8px 14px;background:var(--ink);color:var(--card);border-radius:8px}
