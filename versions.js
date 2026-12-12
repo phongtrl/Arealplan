@@ -1,6 +1,18 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.12.0',
+    title: 'Prosjektoversikt og sikkerhetskopi',
+    description: 'Mine prosjekter viser hva som haster, og alle prosjekter kan sikkerhetskopieres til én fil.',
+    changes: [
+      'Prosjektkortene viser neste steg, omtrent når vedtak kan komme, og varsler hvis ønsket vedtak er stramt eller urealistisk.',
+      'Ny sortering «Haster først», som er standard.',
+      'Last ned sikkerhetskopi av alle prosjekter til én fil, og gjenopprett dem fra filen eller fra en delt prosjektfil.',
+      'Appen minner deg på å ta sikkerhetskopi når prosjekter er endret og det er mer enn 14 dager siden forrige.',
+      'Appen ber nettleseren om varig lagring, slik at prosjektene ikke ryddes bort automatisk.'
+    ]
+  },
+  {
     version: '1.10.0',
     title: 'Skriv ut eller lagre som PDF',
     description: 'Ta med status og plan for prosjektet som én ryddig utskrift eller PDF.',

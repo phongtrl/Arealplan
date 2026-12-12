@@ -97,13 +97,17 @@
     <div><h2>Mine prosjekter</h2><p class="sub" id="pantall"></p></div>
     <div class="ptools">
       <input id="psok" type="search" placeholder="Søk etter navn, nummer, kommune …" aria-label="Søk i prosjekter">
-      <select id="psort" aria-label="Sorter prosjekter"><option value="endret">Sist endret</option><option value="navn">Navn</option><option value="nr">Prosjektnummer</option></select>
+      <select id="psort" aria-label="Sorter prosjekter"><option value="frist">Haster først</option><option value="endret">Sist endret</option><option value="navn">Navn</option><option value="nr">Prosjektnummer</option></select>
     </div>
   </div>
   <div class="project-view-bar"><nav class="project-views" aria-label="Prosjektoversikt"><button type="button" id="view-projects" aria-pressed="true">Prosjekter <span id="projects-count">0</span></button><button type="button" id="view-archive" aria-pressed="false">Arkiv <span id="archive-count">0</span></button></nav><button id="archive-completed" type="button" hidden>Arkiver alle avsluttede</button></div>
   <input id="project-file" type="file" accept=".json,application/json" hidden>
+  <p id="backup-reminder" class="backup-reminder" role="status" hidden></p>
   <div id="plist" class="pgrid"></div>
-  <p class="pnote">Prosjektene lagres kun i denne nettleseren.</p>
+  <section class="backup" aria-labelledby="backup-title">
+    <div><h3 id="backup-title">Sikkerhetskopi</h3><p class="pnote" id="backup-status">Prosjektene lagres kun i denne nettleseren.</p></div>
+    <div class="backup-actions"><button id="backup-download" type="button">Last ned sikkerhetskopi</button><button id="backup-restore" type="button">Gjenopprett fra fil</button></div>
+  </section>
 </main>
 <main id="economy" hidden aria-labelledby="economy-title"><header class="economy-page-heading"><p class="eyebrow">Rammer og ressursbruk</p><h2 id="economy-title">Prosjektøkonomi</h2><p>Sett en økonomisk ramme, fordel planlagte kostnader og følg opp registrert forbruk.</p></header><div id="economy-content"></div></main>
 <article id="guide" hidden></article>
@@ -288,11 +292,13 @@
 <script src="js/engine/advice.js"></script>
 <script src="js/engine/team.js"></script>
 <script src="js/engine/schedule.js"></script>
+<script src="js/engine/outlook.js"></script>
 <script src="js/engine/print-sheet.js"></script>
 <script src="js/economy/economy-model.js"></script>
 <script src="js/state/project-schema.js"></script>
 <script src="js/state/store.js"></script>
 <script src="js/state/project-file.js"></script>
+<script src="js/state/backup.js"></script>
 <script src="js/economy/economy-ui.js"></script>
 <script src="js/views/scenario-panel.js"></script>
 <script src="js/views/projects.js"></script>

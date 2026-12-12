@@ -131,6 +131,19 @@ await pg.waitForTimeout(300);
 check((await pg.locator('#out .ck:checked').count()) === 2, 'Ny avkrysning lagres på prosjektet');
 const stored = await pg.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')));
 check(stored.liste[0].info.kommune === 'Trondheim' && stored.liste[0].sel.length === 2, 'Prosjektdata er uendret etter lagring');
+await pg.goto(base + '#prosjekter');
+await pg.waitForTimeout(300);
+check((await pg.locator('.pcard[data-pid="gammel1"] .pc-next').textContent()).includes('Neste:'), 'Prosjektkortet viser neste steg');
+check(await pg.locator('.pcard[data-pid="gammel1"] .pc-deadline[data-status="urealistisk"]').isVisible(), 'Prosjektkortet varsler urealistisk vedtak');
+check(await pg.locator('#backup-reminder').isVisible(), 'Påminnelse om sikkerhetskopi vises');
+const [download] = await Promise.all([pg.waitForEvent('download'), pg.locator('#backup-download').click()]);
+const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+check(backup.format === 'arealplan-backup' && backup.projects.length === 1 && backup.projects[0].info.kommune === 'Trondheim', 'Sikkerhetskopien inneholder prosjektet');
+check(await pg.locator('#backup-reminder').isHidden(), 'Påminnelsen forsvinner etter sikkerhetskopi');
+await pg.setInputFiles('#project-file', await download.path());
+await pg.waitForTimeout(300);
+check((await pg.locator('.pcard[data-pid]').count()) === 2, 'Sikkerhetskopien kan gjenopprettes');
+await snap(pg, 'prosjekter-oversikt');
 await ctx.close();
 
 // Versjoner: fast vindu med rulling inne i kortet.

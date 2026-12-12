@@ -89,12 +89,22 @@ function pslett() {
   });
 }
 let projectArchiveView = false;
+// Neste steg, vedtak ca. og frist på prosjektkortet.
+function renderOutlook(o) {
+  if (!o) return '';
+  if (o.allDone) return '<span class="pc-outlook"><span class="pc-next">Alle prosessteg fullført</span></span>';
+  const badge = o.deadline === 'urealistisk' ? `<span class="pc-deadline" data-status="urealistisk">Ønsket vedtak ikke realistisk</span>`
+    : o.deadline === 'stramt' ? '<span class="pc-deadline" data-status="stramt">Stramt mot ønsket vedtak</span>' : '';
+  return `<span class="pc-outlook"><span class="pc-next">Neste: <b>${checklistTitle(o.next)}</b> <small>(steg ${o.position.number} av ${o.position.of})</small></span><span class="pc-when">Vedtak ca. ${fmtMonthRange(o.forecast)}</span>${badge}</span>`;
+}
 function renderProj() {
   if (!P) return;
   const q = $('#psok').value.trim().toLowerCase(), s = $('#psort').value;
   const hay = p => [p.navn, ...Object.values(p.info || {})].join(' ').toLowerCase();
   const visible = P.liste.filter(p => !!p.arkivert === projectArchiveView);
+  const today = todayIso(), outlooks = new Map(visible.map(p => [p.id, OutlookEngine.outlook(D, p, today)]));
   const list = visible.filter(p => !q || hay(p).includes(q)).sort((a, b) =>
+    s === 'frist' ? OutlookEngine.compareUrgency(a, b, outlooks) :
     s === 'navn' ? a.navn.localeCompare(b.navn, 'nb') :
     s === 'nr' ? ((a.info || {}).nr || '\uffff').localeCompare((b.info || {}).nr || '\uffff', 'nb', { numeric: true }) :
     (b.endret || '').localeCompare(a.endret || ''));
@@ -112,8 +122,10 @@ function renderProj() {
       `<span class="pc-top"><span>Prosjektnr: ${i.nr ? esc(i.nr) : 'Ikke angitt'}</span>${p.id === P.aktiv && !isClosed(p) ? '<span class="pc-akt">Aktiv</span>' : isClosed(p) ? '<span class="pc-inactive">Inaktiv</span>' : ''}</span>` +
       `${isClosed(p) || p.arkivert ? `<span class="pc-navn">${esc(p.navn)}</span>` : `<a class="pc-navn pc-title-link" href="#veileder" aria-label="Åpne ${esc(p.navn)} i veilederen">${esc(p.navn)}</a>`}${projectStamps(p, pl)}` +
       `<span class="pc-meta">${meta || 'Ingen oppdragsgiver registrert'}</span>` +
-      `${renderProjectStart(p)}<span class="pc-foot"><span>${n ? `${n} avkrysset` : 'Ingen avkrysninger'}</span><span>${p.endret ? 'Endret ' + fmtD(p.endret) : ''}</span></span><span class="pc-card-actions"><button type="button" data-card-action="edit" aria-label="Rediger ${esc(p.navn)}" title="Rediger prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" data-card-action="share" aria-label="Del ${esc(p.navn)}" title="Del prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 13v7h14v-7"/></svg></button></span></article>`;
+      `${renderProjectStart(p)}${renderOutlook(outlooks.get(p.id))}<span class="pc-foot"><span>${n ? `${n} avkrysset` : 'Ingen avkrysninger'}</span><span>${p.endret ? 'Endret ' + fmtD(p.endret) : ''}</span></span><span class="pc-card-actions"><button type="button" data-card-action="edit" aria-label="Rediger ${esc(p.navn)}" title="Rediger prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" data-card-action="share" aria-label="Del ${esc(p.navn)}" title="Del prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 13v7h14v-7"/></svg></button></span></article>`;
   }).join('') : `<p class="pempty">${q ? 'Ingen prosjekter samsvarer med søket.' : projectArchiveView ? 'Arkivet er tomt. Avsluttede prosjekter kan arkiveres fra prosjektvinduet eller med «Arkiver alle avsluttede».' : 'Du har ingen prosjekter her ennå. Opprett et prosjekt for å lagre scenario, avkrysninger og prosjektdetaljer.'}</p>`);
+  renderBackup();
+  requestPersistentStorage();
 }
 let pendingProjectShare = null;
 function shareProject(projectId = null) {
@@ -172,17 +184,50 @@ async function importProjectFile(event) {
   event.target.value = '';
   if (!file) return;
   try {
-    if (file.size > 2 * 1024 * 1024) throw new Error('Prosjektfilen er for stor. Maksimal størrelse er 2 MB.');
-    const project = readSharedProject(JSON.parse(await file.text()));
+    if (file.size > 20 * 1024 * 1024) throw new Error('Filen er for stor. Maksimal størrelse er 20 MB.');
+    const projects = parseBackupFile(JSON.parse(await file.text()), D, P.liste.map(p => p.navn));
     psave();
-    P.liste.push(project);
+    P.liste.push(...projects);
     try { localStorage.setItem(PK,JSON.stringify(P)); }
-    catch (error) { P.liste.pop(); throw new Error('Det er ikke plass til prosjektet i lokal lagring.'); }
-    projectArchiveView = project.arkivert;
+    catch (error) { P.liste.splice(P.liste.length - projects.length); throw new Error('Det er ikke plass til prosjektene i lokal lagring.'); }
+    projectArchiveView = projects.length === 1 && projects[0].arkivert;
     $('#psok').value = '';
     renderProj();
-    toast('«' + project.navn + '» er importert som en ny kopi.');
+    requestPersistentStorage();
+    toast(projects.length === 1 ? '«' + projects[0].navn + '» er importert som en ny kopi.' : `${projects.length} prosjekter er gjenopprettet som nye kopier.`);
   } catch (error) { toast(error instanceof SyntaxError ? 'Filen inneholder ikke gyldige prosjektdata.' : error.message); }
+}
+
+// Sikkerhetskopi: alle prosjekter i én fil, påminnelse og varig lagring.
+const lastBackup = () => { try { return localStorage.getItem(BACKUP_KEY); } catch (e) { return null; } };
+let storagePersisted = null, persistAsked = false;
+async function requestPersistentStorage() {
+  if (persistAsked || !navigator.storage?.persist || !P?.liste.length) return;
+  persistAsked = true;
+  try { storagePersisted = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) { storagePersisted = null; }
+  renderBackup();
+}
+function renderBackup() {
+  if (!P || !$('#backup-status')) return;
+  const last = lastBackup(), st = backupStatus(P.liste, last);
+  const when = last ? `Sist sikkerhetskopiert ${fmtD(last)}.` : 'Ingen sikkerhetskopi er tatt ennå.';
+  const persist = storagePersisted === true ? ' Nettleseren har lovet å ikke slette dataene automatisk.' : '';
+  $('#backup-status').textContent = `Prosjektene lagres bare i denne nettleseren og forsvinner hvis nettleserdata slettes. ${when}${persist}`;
+  $('#backup-download').disabled = !P.liste.length;
+  const r = $('#backup-reminder');
+  r.hidden = !st.due;
+  if (st.due) r.innerHTML = `${st.changed === 1 ? '1 prosjekt er' : st.changed + ' prosjekter er'} endret siden ${last ? 'siste sikkerhetskopi' : 'de ble opprettet'}. <button type="button" class="link" data-backup-now>Last ned sikkerhetskopi</button>`;
+}
+function downloadBackup() {
+  psave();
+  const payload = backupPayload(P.liste);
+  const file = new File([JSON.stringify(payload, null, 2)], `Arealplan sikkerhetskopi ${todayIso()}.arealplan-backup.json`, { type: 'application/json' });
+  const url = URL.createObjectURL(file), link = document.createElement('a');
+  link.href = url; link.download = file.name; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try { localStorage.setItem(BACKUP_KEY, payload.exportedAt); } catch (e) {}
+  renderBackup();
+  toast(`Sikkerhetskopi med ${P.liste.length === 1 ? '1 prosjekt' : P.liste.length + ' prosjekter'} er lastet ned. Ta vare på filen et trygt sted.`);
 }
 
 function initProj() {
@@ -202,6 +247,10 @@ function initProj() {
   $('#share-choice-close').onclick = () => $('#share-choice').close();
   $('#share-choice').addEventListener('close', () => { pendingProjectShare = null; $('#email-download-status').textContent = ''; });
   $('#project-file').onchange = importProjectFile;
+  $('#backup-download').onclick = downloadBackup;
+  $('#backup-restore').onclick = () => $('#project-file').click();
+  $('#backup-reminder').onclick = e => { if (e.target.closest('[data-backup-now]')) downloadBackup(); };
+  requestPersistentStorage();
   $('#save-scenario').onclick = () => pdialog(null, true);
   $('#pvelg').onchange = e => { psave(); popen(e.target.value); };
   $('#plist').onclick = e => {
