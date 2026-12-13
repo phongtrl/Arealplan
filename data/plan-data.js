@@ -1,7 +1,7 @@
 window.DATA = {
  "meta": {
-  "versjon": "0.1",
-  "oppdatert": "2026-11-05"
+  "versjon": "0.2",
+  "oppdatert": "2026-12-07"
  },
  "plantyper": [
   {
@@ -560,12 +560,17 @@ window.DATA = {
    "navn": "Flom og overvann",
    "t": "Flomfarevurdering",
    "r": "TEK17 § 7-2",
-   "w": "Dokumenter sikkerhet mot flom og overvann.",
+   "w": "Dokumenter sikkerhet mot flom og overvann. Fra 1. oktober 2026 kan organisatoriske sikringstiltak, som flomluker, i visse tilfeller oppfylle kravet etter TEK17 § 7-2.",
+   "f": "Organisatoriske sikringstiltak har egne vilkår, blant annet beredskapsplan og at en offentlig myndighet har ansvar for drift og vedlikehold. Avklar dette i planarbeidet.",
    "risiko": "NVE kan fremme innsigelse uten vurdering.",
    "l": [
     [
      "NVE: unngå innsigelse",
      "https://veiledere.nve.no/veileder-unnga-innsigelse-fra-nve-i-arealplaner/"
+    ],
+    [
+     "NVE: organisatoriske sikringstiltak",
+     "https://veiledere.nve.no/organisatoriske-sikringstiltak/"
     ],
     [
      "NVE retningslinje 2/2011",
@@ -583,12 +588,17 @@ window.DATA = {
    "navn": "Skred",
    "t": "Skredfarevurdering",
    "r": "TEK17 § 7-3",
-   "w": "Dokumenter sikkerhetsklasse og avbøtende tiltak.",
+   "w": "Dokumenter sikkerhetsklasse og avbøtende tiltak. Fra 1. oktober 2026 kan organisatoriske sikringstiltak, som stenging ved varsel, i visse tilfeller godtas for snøskred og sørpeskred etter TEK17 § 7-3.",
+   "f": "Organisatoriske sikringstiltak har egne vilkår, blant annet beredskapsplan og at en offentlig myndighet har ansvar for drift og vedlikehold. Avklar dette i planarbeidet.",
    "risiko": "NVE kan fremme innsigelse.",
    "l": [
     [
      "NVE: unngå innsigelse",
      "https://veiledere.nve.no/veileder-unnga-innsigelse-fra-nve-i-arealplaner/"
+    ],
+    [
+     "NVE: organisatoriske sikringstiltak",
+     "https://veiledere.nve.no/organisatoriske-sikringstiltak/"
     ],
     [
      "NVE retningslinje 2/2011",
