@@ -7,15 +7,15 @@ og en service worker (`sw.js`) gjør appen tilgjengelig uten nett. Alt lagres lo
 
 ```
 data/        Fagdata (hva appen vet)          plan-data.js, guides.js
-js/engine/   Regler (hva appen anbefaler)     advice.js, team.js          ren logikk, testes i Node
-js/state/    Tilstand og lagring              store.js, project-schema.js, project-file.js
+js/engine/   Regler (hva appen anbefaler)     advice.js, team.js, schedule.js, outlook.js, search.js, drafts.js   ren logikk, testes i Node
+js/state/    Tilstand og lagring              store.js, project-schema.js, project-file.js, notes.js, share-link.js, backup.js
 js/economy/  Prosjektøkonomi                  economy-model.js (ren), economy-ui.js
-js/views/    Sider og paneler (DOM)           scenario-panel.js, advice.js, projects.js, knowledge.js, versions.js
+js/views/    Sider og paneler (DOM)           scenario-panel.js, advice.js, projects.js, knowledge.js, versions.js, search.js, onboarding.js
 js/shell/    Rammen rundt sidene              theme, nav, router, splash, install, layout, app-updates
 js/ui/       Generelle UI-forbedringer        select-ui.js, viewport.js
 js/core/     Felles hjelpere                  dom.js, format.js, references.js
 js/main.js   Oppstart
-css/         Stiler i nummerert rekkefølge    01-foundation … 06-advice-overview
+css/         Stiler i nummerert rekkefølge    01-foundation … 13-mobile-tabs
 ```
 
 Avhengigheter går nedover: visninger bruker motor og tilstand, motoren bruker bare fagdata.
@@ -56,8 +56,10 @@ ved lasting. Nye filer legges inn i `index.html` og i `SHELL` i `sw.js`. Testene
 | `tests/project-schema.test.cjs` | At prosjektskjemaet i koden matcher dialogen i `index.html` |
 | `tests/data.test.cjs` | At fagdataene følger skjemaet og at alle henvisninger finnes |
 | `tests/release.test.cjs` | Versjon, cache-generasjon og offline-listen henger sammen |
+| `tests/print-sheet.test.cjs` | Topptekst og tittel på utskriften av veiledningen |
+| `tests/onboarding.test.cjs` | Veiviseren «Kom i gang»: rekkefølge, valg, hopp over, hva som opprettes og når den vises |
 | `tests/economy-model.test.cjs` | Beløp, avrunding og grenser i økonomien |
-| `tests/e2e/smoke.mjs` | Hovedsidene i ekte nettleser, uten JavaScript-feil |
+| `tests/e2e/smoke.mjs` | Hovedsidene i ekte nettleser, utskriftsvisningen, uten JavaScript-feil |
 
 `tests/helpers/load.cjs` laster appens filer inn i en sandkasse på samme måte som nettleseren,
 slik at testene bruker den samme koden som brukerne får.

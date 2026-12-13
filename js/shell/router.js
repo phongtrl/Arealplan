@@ -3,6 +3,7 @@
 let lastIx = null, lastGuideIndex = null;
 function route() {
   resetKnowledgeSwipe();
+  if (D && P) applySharedLink();
   const h = location.hash.slice(1), g = G.find(x => x.id === h), pg = h === 'prosjekter', economy = h === 'okonomi', info = ['om', 'faq', 'versjoner', 'bruk', 'personvern', 'vilkar'].includes(h);
   $('#veileder').hidden = !!g || pg || economy || info;
   $('#economy').hidden = !economy;

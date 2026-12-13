@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '../..');
 function load(files, extra = {}) {
   const storage = new Map();
   const context = {
-    console, Intl, Date, Math, JSON, Set, Map, Number, String, Object, Array, Error, RegExp, URL,
+    console, Intl, Date, Math, JSON, Set, Map, Number, String, Object, Array, Error, RegExp, URL, URLSearchParams, encodeURIComponent, decodeURIComponent,
     localStorage: { getItem: k => storage.has(k) ? storage.get(k) : null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
     ...extra
   };

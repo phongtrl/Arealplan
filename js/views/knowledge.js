@@ -12,7 +12,8 @@ function renderGuide(g) {
     `<h3>Hva skal det inneholde?</h3><dl>${g.innhold.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>` +
     `<h3>Slik gjør du det</h3>${list(g.steg, 'ol')}` +
     `<h3>Vanlige feil</h3>${list(g.feil)}` +
-    `<h3>Dokumenter</h3><p class="lenker">${g.l.map(([t, u]) => a(t, u)).join('')}</p>`;
+    `<h3>Dokumenter</h3><p class="lenker">${g.l.map(([t, u]) => a(t, u)).join('')}</p>` +
+    `<p class="feedback"><a href="${feedbackMailto('Plankunnskap: ' + g.navn, window.APP_BUILD?.version)}">Meld fra om feil eller utdatert innhold</a></p>`;
 }
 
 // Lås først sveipretningen: vertikal lesing skal aldri bytte dokument.

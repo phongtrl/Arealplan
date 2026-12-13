@@ -24,6 +24,8 @@ function parseProjectFile(payload, data, existingNames = []) {
   const allowed = AdviceEngine.checklistKeys(data);
   const done = Object.fromEntries(Object.entries(raw.d).filter(([key, value]) => allowed.has(key) && (value === 1 || value === true)).map(([key]) => [key, 1]));
   const project = { ...nytt(raw.navn.trim()), info, plan: raw.plan, akt: raw.akt, sel: [...new Set(raw.sel)], d: done, arkivert: !!raw.arkivert };
+  const notes = cleanNotes(raw.notes, allowed);
+  if (Object.keys(notes).length) project.notes = notes;
   if (payload.version === 2 && !raw.economy) invalid();
   if (raw.economy !== undefined) project.economy = window.EconomyModel.validate(raw.economy);
   ['opprettet', 'endret', 't'].forEach(key => { if (typeof raw[key] === 'string' && raw[key].length <= 40 && Number.isFinite(Date.parse(raw[key]))) project[key] = raw[key]; });

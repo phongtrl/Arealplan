@@ -1,0 +1,22 @@
+/* Mobil: fast fanelinje nederst med ikoner, og mer plass til innholdet i veilederen.
+   Desktop er uendret. Filene lastes i nummerrekkefølge; senere filer kan overstyre tidligere. */
+.nav-ico{display:none}
+@media screen and (max-width:55.999rem){
+  :root{--tabbar-h:58px}
+  body{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;order:initial;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:3px 4px env(safe-area-inset-bottom,0px);background:var(--page);border-top:1px solid var(--line)}
+  .tabs>a,.dd>button{flex-direction:column;justify-content:center;gap:3px;width:100%;min-height:calc(var(--tabbar-h) - 6px);padding:4px 2px;font:500 .68rem/1.2 var(--sans);color:var(--muted);border:0;border-top:2px solid transparent;border-radius:0;background:none}
+  .tabs>a[aria-current=page],.dd>button.on{color:var(--ink);border-top-color:var(--ok);border-bottom-color:transparent}
+  .nav-ico{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .nav-projects-long{display:none}
+  .nav-projects-short{display:inline!important}
+  .dd{justify-content:center}
+  .dd>button::after{display:none}
+  .dd>button::before{content:"";display:block;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h9'/%3E%3C/svg%3E") center/contain no-repeat}
+  .dd .menu{top:auto;bottom:calc(100% + 8px);right:6px;left:auto;max-height:60dvh;overflow-y:auto}
+  .toast,#app-update-banner{bottom:calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom,0px))}
+  /* Veilederen: bunnmenyen med lenker vises ikke under det faste vinduet. Lenkene finnes på de andre sidene. */
+  body:has(#veileder:not([hidden]))>footer,
+  body:has(#versions:not([hidden]))>footer{display:none}
+  body:has(#veileder:not([hidden])){height:var(--app-viewport-height,100dvh)}
+}
