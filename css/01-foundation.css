@@ -54,7 +54,10 @@ li::marker{color:var(--muted)}
 .dd .menu a{padding:8px 12px;font-size:.9rem;color:var(--ink);text-decoration:none;border:1px solid transparent;border-radius:var(--r-sm);transition:background .15s,border-color .15s}
 .dd .menu a:hover,.dd .menu a:focus-visible{background:var(--hover);border-color:var(--line);outline:0}
 .dd .menu a[aria-current=page]{background:var(--tint-bg);border-color:var(--tint-line)}
-.tb>#tema{align-self:center}
+/* Søk og lys/mørk modus: rene ikoner uten omriss, midtstilt i topplinjen. Tastaturfokus vises fortsatt. */
+.tb>#tema,.tb>#search-open{align-self:center}
+.tb>button.icon,.tb>button.icon:hover{border-color:transparent;background:transparent;box-shadow:none}
+.tb>button.icon:focus:not(:focus-visible){outline:none}
 @media(max-width:44rem){
   :root{--edge:16px}
   .tb{flex-wrap:wrap;gap:0 12px}
