@@ -1,6 +1,15 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.13.3',
+    title: 'Roligere topplinje',
+    description: 'Søk og bytte mellom lys og mørk modus er nå rene ikoner på samme linje.',
+    changes: [
+      'Søkeikonet står på linje med ikonet for lys og mørk modus.',
+      'Ikonene for søk og lys/mørk modus har ikke lenger omriss når du holder musepekeren over dem. Tastaturbrukere ser fortsatt hvor fokus er.'
+    ]
+  },
+  {
     version: '1.13.2',
     title: 'Oppdatert lenke til KU-veilederen',
     description: 'Lenkene til departementets veileder om konsekvensutredninger peker nå til gjeldende versjon fra 2021.',
