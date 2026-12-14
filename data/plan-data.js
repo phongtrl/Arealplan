@@ -1,7 +1,7 @@
 window.DATA = {
  "meta": {
-  "versjon": "0.1",
-  "oppdatert": "2026-11-05"
+  "versjon": "0.3",
+  "oppdatert": "2026-12-14"
  },
  "plantyper": [
   {
@@ -154,8 +154,8 @@ window.DATA = {
      "f": "Uklart planprogram gir stadige krav om tilleggsutredninger.",
      "l": [
       [
-       "KU-veileder (2020)",
-       "https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf"
+       "KU-veileder (2021)",
+       "https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf"
       ]
      ],
      "uker": [
@@ -207,8 +207,8 @@ window.DATA = {
      "r": "pbl § 4-2",
      "l": [
       [
-       "KU-veileder (2020)",
-       "https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf"
+       "KU-veileder (2021)",
+       "https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf"
       ],
       [
        "Miljødirektoratet M-1941",
@@ -256,8 +256,8 @@ window.DATA = {
      "f": "Dårlig kunnskapsgrunnlag gir innsigelser på enkeltareal.",
      "l": [
       [
-       "KU-veileder (2020)",
-       "https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf"
+       "KU-veileder (2021)",
+       "https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf"
       ],
       [
        "Miljødirektoratet M-1941",
@@ -529,8 +529,8 @@ window.DATA = {
    "risiko": "Manglende KU gir forsinkelse.",
    "l": [
     [
-     "KU-veileder (2020)",
-     "https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf"
+     "KU-veileder (2021)",
+     "https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf"
     ],
     [
      "Miljødirektoratet M-1941",
@@ -839,8 +839,8 @@ window.DATA = {
    "k": "Veileder"
   },
   {
-   "t": "Veileder: Konsekvensutredninger for planer etter pbl (2020)",
-   "u": "https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf",
+   "t": "Veileder: Konsekvensutredninger for planer etter pbl (2021)",
+   "u": "https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf",
    "k": "Veileder",
    "p": [
     "omr",

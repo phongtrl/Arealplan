@@ -2,7 +2,7 @@ const U = {
   dsb: 'https://dsb.no/siteassets/rapporter-og-publikasjoner/veileder/samfunnssikkerhet-i-kommunens-arealplanlegging.pdf',
   ros1: 'https://www.tynset.kommune.no/_f/p1/ie1135bc6-fc2c-4949-8ab8-397be01da639/ros-analyse-datert-06082021.pdf',
   ros2: 'https://oyer.kommune.no/_f/p3/i8a6348bf-6a51-4b57-8ec4-78550eeed091/ros-analyse-datert-23112023.pdf',
-  ku20: 'https://www.regjeringen.no/contentassets/296b832d6e5643fbae3aed0650f60636/no/pdfs/07_ku-veileder-februar-2020-godkjent-av-pol.pdf',
+  ku21: 'https://www.regjeringen.no/contentassets/7690c4787f0841d1a24fd44e9c3be4cb/no/pdfs/h-2487-b-konsekvensutredning.pdf',
   m1941: 'https://www.miljodirektoratet.no/ansvarsomrader/overvaking-arealplanlegging/arealplanlegging/konsekvensutredninger/',
   kuf: 'https://lovdata.no/forskrift/2017-06-21-854',
   rp22: 'https://www.regjeringen.no/contentassets/2804283df64641cea321fdcdcac779f4/reguleringsplan_2022.pdf',
@@ -41,7 +41,7 @@ window.GUIDER = [
     ['Metode og oppfølging', 'Kilder og metode, og behov for overvåking eller etterundersøkelser.']],
   steg: ['Vurder KU-plikt i oppstartsmøtet og dokumenter vurderingen.', 'Kunngjør oppstart med opplysning om at planen behandles etter forskriften.', 'Lag planprogram der det kreves, og få det fastsatt.', 'Gjennomfør utredningene for alle alternativer med samme metode.', 'Legg utredningen ut til høring sammen med planforslaget.', 'Vis i planbeskrivelsen hvordan utredningen har påvirket valgt løsning.'],
   feil: ['Utredningen kommer for sent til å påvirke valg av løsning.', 'Bare ett reelt alternativ er utredet.', 'Temaene er behandlet uten vurdering av verdi og omfang.', 'Samlet belastning på området er ikke vurdert.', 'Avbøtende tiltak er nevnt, men ikke sikret i planen.'],
-  l: [['KU-veileder (2020, PDF)', U.ku20], ['Miljødirektoratet: konsekvensutredning', U.m1941], ['KU-forskriften på Lovdata', U.kuf]]
+  l: [['KU-veileder (2021, PDF)', U.ku21], ['Miljødirektoratet: konsekvensutredning', U.m1941], ['KU-forskriften på Lovdata', U.kuf]]
 },
 {
   id: 'planprogram', navn: 'Planprogram', hjemmel: ['pbl § 4-1'],
@@ -57,7 +57,7 @@ window.GUIDER = [
     ['Framdrift', 'Milepæler fram til vedtak.']],
   steg: ['Utarbeid forslag til planprogram sammen med kommunen.', 'Send forslaget på høring og legg det ut til offentlig ettersyn i minst seks uker.', 'Samle innspillene og kommenter dem.', 'Kommunen fastsetter planprogrammet.', 'Følg planprogrammet i planarbeidet, og begrunn eventuelle avvik.'],
   feil: ['For generelt til å styre utredningene.', 'Alternativer er utelatt.', 'Innspill fra høringen er ikke innarbeidet.', 'Utredningene starter før planprogrammet er fastsatt.'],
-  l: [['KU-veileder (2020, PDF)', U.ku20]]
+  l: [['KU-veileder (2021, PDF)', U.ku21]]
 },
 {
   id: 'planbeskrivelse', navn: 'Planbeskrivelse', hjemmel: ['pbl § 4-2'],
