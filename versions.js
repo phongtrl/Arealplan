@@ -1,6 +1,15 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.13.2',
+    title: 'Oppdatert lenke til KU-veilederen',
+    description: 'Lenkene til departementets veileder om konsekvensutredninger peker nå til gjeldende versjon fra 2021.',
+    changes: [
+      'KU-veilederen fra februar 2020 er erstattet av den oppdaterte versjonen fra juni 2021 i sjekklister, dokumentlisten og Plankunnskap. Den nye versjonen inneholder i hovedsak presiseringer og rettelser.',
+      'Fagdata er oppdatert til versjon 0.3. Ingen sjekklistetitler er endret, så avkrysningene dine beholdes.'
+    ]
+  },
+  {
     version: '1.13.0',
     title: 'Notater, søk, tidslinje og dokumentutkast',
     description: 'Arbeidet med planen kan nå dokumenteres, deles og følges opp i appen.',
