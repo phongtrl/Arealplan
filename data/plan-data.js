@@ -1,7 +1,7 @@
 window.DATA = {
  "meta": {
-  "versjon": "0.3",
-  "oppdatert": "2026-12-14"
+  "versjon": "0.4",
+  "oppdatert": "2026-12-21"
  },
  "plantyper": [
   {
@@ -703,8 +703,8 @@ window.DATA = {
    "risiko": "Overskridelser uten avbøtende tiltak.",
    "l": [
     [
-     "Retningslinje T-1442",
-     "https://www.regjeringen.no/no/dokumenter/retningslinje-for-behandling-av-stoy-i-arealplanlegging/id2526240/"
+     "Retningslinje T-1442/2021",
+     "https://www.regjeringen.no/no/dokumenter/retningslinje-for-behandling-av-stoy-i-arealplanlegging-t-1442-2021/id2857574/"
     ]
    ],
    "uker": [
@@ -771,7 +771,7 @@ window.DATA = {
   }
  ],
  "refurl": {
-  "T-1442": "https://www.regjeringen.no/no/dokumenter/retningslinje-for-behandling-av-stoy-i-arealplanlegging/id2526240/",
+  "T-1442": "https://www.regjeringen.no/no/dokumenter/retningslinje-for-behandling-av-stoy-i-arealplanlegging-t-1442-2021/id2857574/",
   "NVE-veileder om kvikkleire": "https://www.nve.no/flaum-og-skred/arealplanlegging/"
  },
  "eks": [
