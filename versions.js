@@ -1,6 +1,15 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.13.4',
+    title: 'Oppdatert lenke til støyretningslinjen',
+    description: 'Lenkene til retningslinje T-1442 peker nå til gjeldende versjon fra 2021.',
+    changes: [
+      'Støyvurderingen lenket til T-1442 fra 2016, som er erstattet. Lenken og henvisningen går nå til T-1442/2021, som regjeringen.no oppgir som gyldig.',
+      'Fagdata er oppdatert til versjon 0.4. Ingen sjekklistetitler er endret, så avkrysningene dine beholdes.'
+    ]
+  },
+  {
     version: '1.13.3',
     title: 'Roligere topplinje',
     description: 'Søk og bytte mellom lys og mørk modus er nå rene ikoner på samme linje.',
