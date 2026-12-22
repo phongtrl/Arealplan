@@ -63,6 +63,15 @@ function currentSchedule() {
   return ScheduleEngine.build(currentAdvice, ST.d, { start: project?.info?.start, vedtak: project?.info?.vedtak, today: todayIso() });
 }
 
+// Nærmeste dato i det aktive prosjektet, satt på et sjekklistepunkt.
+function renderNextDate() {
+  const c = cur();
+  if (!c) return '';
+  const live = { ...c, plan: S.plan, akt: S.akt, sel: [...S.sel], d: ST.d, notes: ST.n || {} };
+  const i = DeadlineEngine.collect(D, [live], todayIso()).find(x => x.key !== 'vedtak' && x.days >= 0);
+  return i ? `<p class="next-date"><span>Neste dato</span> <b>${fmtDay(i.dato)}</b> (${DeadlineEngine.relative(i.days)}): <button type="button" class="link" data-next-date="${esc(i.key)}">${esc(checklistTitle(i.title))}</button>${i.tekst ? ` · ${esc(i.tekst)}` : ''}</p>` : '';
+}
+
 function renderNextStep(plan) {
   const sch = currentSchedule(), project = cur();
   const basis = sch.fromToday
@@ -89,7 +98,7 @@ function renderNextStep(plan) {
     `<div class="next-actions"><button type="button" class="next-done" data-k="${esc(sch.next.key)}">Merk som fullført</button>` +
     (url ? `<a href="${url}" target="_blank" rel="noopener">${esc(s.r)}</a>` : '') +
     (gg ? `<a href="#${gg.id}">Les mer: ${gg.navn}</a>` : '') + `</div>` +
-    deadline + `<p class="next-basis">${basis}</p>`;
+    deadline + renderNextDate() + `<p class="next-basis">${basis}</p>`;
 }
 
 // Tidslinje: én rad per prosessteg, med korteste og lengste anslag, i dag og ønsket vedtak.
@@ -286,6 +295,7 @@ function saveNoteEditor(action) {
   const btn = li.querySelector('.note-btn');
   btn.classList.toggle('has-note', !!note);
   btn.focus();
+  updateSchedule();
   if (action !== 'cancel') toast(action === 'remove' ? 'Notatet er fjernet.' : 'Notatet er lagret.');
 }
 
@@ -328,7 +338,16 @@ $('#out').addEventListener('change', e => {
   ST.t = new Date().toISOString(); psave(1); updateProgress();
 });
 $('#out').addEventListener('click', e => {
-  if (e.target.id === 'nullstill') { ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render(); return; }
+  if (e.target.id === 'nullstill') {
+    const before = { id: P.aktiv, plan: S.plan, d: ST.d, t: ST.t }, n = Object.keys(before.d).length;
+    if (!n) return;
+    ST = { d: {}, t: null, n: ST.n || {} }; psave(1); render();
+    toast(n === 1 ? '1 avkryssing er fjernet.' : `${n} avkryssinger er fjernet.`, () => {
+      if (P.aktiv !== before.id) popen(before.id);
+      ST = { ...ST, d: { ...before.d, ...ST.d }, t: before.t }; psave(1); render();
+    });
+    return;
+  }
   if (e.target.closest('#skriv-ut')) { print(); return; }
   if (e.target.closest('#kopier-lenke')) { copyScenarioLink(); return; }
   const draft = e.target.closest('[data-draft]');
@@ -349,6 +368,8 @@ $('#out').addEventListener('click', e => {
     else popen(back);
     return;
   }
+  const nextDate = e.target.closest('[data-next-date]');
+  if (nextDate) { showChecklistItem(nextDate.dataset.nextDate); return; }
   const noteBtn = e.target.closest('.note-btn');
   if (noteBtn) { e.preventDefault(); openNoteEditor(noteBtn.dataset.note); return; }
   const noteForm = e.target.closest('[data-note-action]');
@@ -356,7 +377,12 @@ $('#out').addEventListener('click', e => {
   const doneBtn = e.target.closest('.next-done');
   if (doneBtn) {
     const box = document.querySelector(`#out .ck[data-k="${CSS.escape(doneBtn.dataset.k)}"]`);
-    if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
+      const key = doneBtn.dataset.k, project = P.aktiv;
+      toast(`«${checklistTitle(key.slice(5))}» er fullført.`, () => {
+        if (P.aktiv !== project) return;
+        delete ST.d[key]; psave(1); render();
+      }); }
     return;
   }
   const jump = e.target.closest('.advice-sections [data-section]');

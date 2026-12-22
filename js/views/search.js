@@ -1,5 +1,5 @@
 // Søkedialog i toppfeltet. Søkelogikken ligger i js/engine/search.js.
-let searchIndex = null;
+let guideIndex = null, searchIndex = null;
 const markWord = (text, q) => {
   const w = q.trim().split(/\s+/)[0];
   if (!w) return esc(text);
@@ -7,7 +7,8 @@ const markWord = (text, q) => {
   return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + w.length)) + '</mark>' + esc(text.slice(i + w.length));
 };
 function openSearch() {
-  searchIndex = searchIndex || SearchEngine.buildIndex(D, G);
+  guideIndex = guideIndex || SearchEngine.buildIndex(D, G);
+  searchIndex = [...SearchEngine.projectEntries(P.liste), ...guideIndex];
   const dlg = $('#search-dlg');
   if (!dlg.open) dlg.showModal();
   $('#search-input').select();
@@ -21,9 +22,21 @@ function renderSearch() {
   const inAdvice = key => key && document.querySelector(`#out li[data-item="${CSS.escape(key)}"]`);
   list.innerHTML = `<p class="search-count" role="status">${hits.length === 1 ? '1 treff' : hits.length + ' treff'}</p><ul>` + hits.map((h, i) => {
     const t = h.target, here = inAdvice(t.key);
-    const action = t.guide ? `<a href="#${t.guide}" data-search-go>Åpne guiden</a>` : here ? `<button type="button" data-search-key="${esc(t.key)}">Vis i veiledningen</button>` : '';
+    const action = t.project ? `<button type="button" data-search-project="${esc(t.project)}">Åpne prosjektet</button>` : t.guide ? `<a href="#${t.guide}" data-search-go>Åpne guiden</a>` : here ? `<button type="button" data-search-key="${esc(t.key)}">Vis i veiledningen</button>` : '';
     return `<li><details><summary><span class="search-title">${markWord(h.title, q)}</span><span class="search-where">${esc(h.where)}</span></summary><p>${markWord(h.snippet, q)}</p>${action ? `<p class="search-action">${action}</p>` : ''}</details></li>`;
   }).join('') + '</ul>';
+}
+// Går til et punkt i veiledningen og markerer det kort.
+function showChecklistItem(key) {
+  location.hash = 'veileder';
+  setTimeout(() => {
+    if (mobileLayout.matches) openMobilePage(1);
+    const li = document.querySelector(`#out li[data-item="${CSS.escape(key)}"]`);
+    if (!li) return;
+    li.querySelector('details')?.setAttribute('open', '');
+    li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    li.classList.add('search-flash'); setTimeout(() => li.classList.remove('search-flash'), 1600);
+  }, 60);
 }
 function initSearch() {
   $('#search-open').onclick = openSearch;
@@ -33,17 +46,12 @@ function initSearch() {
   $('#search-dlg').onclick = e => {
     if (e.target === e.currentTarget) { e.currentTarget.close(); return; }
     if (e.target.closest('[data-search-go]')) { $('#search-dlg').close(); return; }
+    const pr = e.target.closest('[data-search-project]');
+    if (pr) { $('#search-dlg').close(); openProject(pr.dataset.searchProject); return; }
     const k = e.target.closest('[data-search-key]');
     if (k) {
       $('#search-dlg').close();
-      location.hash = 'veileder';
-      const li = document.querySelector(`#out li[data-item="${CSS.escape(k.dataset.searchKey)}"]`);
-      if (li) setTimeout(() => {
-        if (typeof mobileLayout !== 'undefined' && mobileLayout.matches && typeof openMobilePage === 'function') openMobilePage(1);
-        li.querySelector('details')?.setAttribute('open', '');
-        li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        li.classList.add('search-flash'); setTimeout(() => li.classList.remove('search-flash'), 1600);
-      }, 60);
+      showChecklistItem(k.dataset.searchKey);
     }
   };
   document.addEventListener('keydown', e => {

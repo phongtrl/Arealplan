@@ -1,2 +1,2 @@
 // Generert med scripts/prepare-release.py.
-window.APP_BUILD = {"version": "1.13.3", "build": "arealplan-shell-v88"};
+window.APP_BUILD = {"version": "1.14.0", "build": "arealplan-shell-v90"};

@@ -40,6 +40,7 @@
     </button>
   </div>
 </header>
+<aside id="save-problem" role="alert" hidden></aside>
 <main id="veileder">
   <div class="desktop-guide-tools"><button id="toggle-project-choices" type="button" aria-controls="ctrl" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="panel-arrow" d="m16 9-3 3 3 3"/></svg><span>Skjul prosjektvalg</span></button></div>
   <nav class="mobile-pages" aria-label="Prosjektvalg og veiledning">
@@ -108,6 +109,7 @@
   <div class="project-view-bar"><nav class="project-views" aria-label="Prosjektoversikt"><button type="button" id="view-projects" aria-pressed="true">Prosjekter <span id="projects-count">0</span></button><button type="button" id="view-archive" aria-pressed="false">Arkiv <span id="archive-count">0</span></button></nav><button id="archive-completed" type="button" hidden>Arkiver alle avsluttede</button></div>
   <input id="project-file" type="file" accept=".json,application/json" hidden>
   <p id="backup-reminder" class="backup-reminder" role="status" hidden></p>
+  <section id="upcoming" class="upcoming" aria-labelledby="upcoming-title" hidden></section>
   <div id="plist" class="pgrid"></div>
   <section class="backup" aria-labelledby="backup-title">
     <div><h3 id="backup-title">Sikkerhetskopi</h3><p class="pnote" id="backup-status">Prosjektene lagres kun i denne nettleseren.</p></div>
@@ -318,6 +320,7 @@
 <script src="js/engine/team.js"></script>
 <script src="js/engine/schedule.js"></script>
 <script src="js/engine/outlook.js"></script>
+<script src="js/engine/deadlines.js"></script>
 <script src="js/engine/search.js"></script>
 <script src="js/engine/drafts.js"></script>
 <script src="js/engine/print-sheet.js"></script>
@@ -329,6 +332,7 @@
 <script src="js/state/backup.js"></script>
 <script src="js/state/notes.js"></script>
 <script src="js/state/share-link.js"></script>
+<script src="js/state/sync.js"></script>
 <script src="js/economy/economy-ui.js"></script>
 <script src="js/views/scenario-panel.js"></script>
 <script src="js/views/projects.js"></script>

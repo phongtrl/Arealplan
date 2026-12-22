@@ -8,7 +8,9 @@
     const advice = root.AdviceEngine.build(data, { plan: project.plan, akt: project.akt, sel: project.sel || [] });
     if (!advice) return null;
     const sch = root.ScheduleEngine.build(advice, project.d || {}, { start: project.info?.start, vedtak: project.info?.vedtak, today });
+    const prog = root.AdviceEngine.progress(advice, project.d || {});
     return {
+      checked: prog.checked, total: prog.total, pct: prog.pct,
       next: sch.next ? sch.next.step.t : null,
       position: sch.position,
       allDone: sch.allDone,

@@ -49,6 +49,9 @@ function psubmit(e) {
     $('#pfeil').textContent = el.name === 'navn' ? 'Prosjektnavn må fylles ut.' : 'Sjekk feltet «' + el.closest('label').firstChild.textContent.trim() + '».';
     $('#pfeil').hidden = false; el.focus(); return;
   }
+  if (pid && !P.liste.some(x => x.id === pid)) {
+    $('#pfeil').textContent = 'Prosjektet er slettet i et annet vindu.'; $('#pfeil').hidden = false; return;
+  }
   psave();
   if (e.submitter?.id === 'preopen') f.elements.status.value = 'Pågår';
   if (e.submitter?.id === 'parchive') f.elements.status.value = 'Avsluttet';
@@ -97,6 +100,33 @@ function renderOutlook(o) {
     : o.deadline === 'stramt' ? '<span class="pc-deadline" data-status="stramt">Stramt mot ønsket vedtak</span>' : '';
   return `<span class="pc-outlook"><span class="pc-next">Neste: <b>${checklistTitle(o.next)}</b> <small>(steg ${o.position.number} av ${o.position.of})</small></span><span class="pc-when">Vedtak ca. ${fmtMonthRange(o.forecast)}</span>${badge}</span>`;
 }
+// Kommende datoer på tvers av prosjektene.
+let upcomingAll = false;
+const UPCOMING_LIMIT = 3;
+function renderUpcoming() {
+  const box = $('#upcoming'), items = DeadlineEngine.collect(D, P.liste, todayIso());
+  box.hidden = projectArchiveView || !items.length;
+  if (box.hidden) { box.innerHTML = ''; return; }
+  const shown = upcomingAll ? items : items.slice(0, UPCOMING_LIMIT);
+  box.innerHTML = `<div class="upcoming-head"><h3 id="upcoming-title">Kommende datoer</h3><button type="button" class="link" data-upcoming="ics">Last ned til kalender</button></div><ol>` + shown.map(i =>
+    `<li${i.days < 0 ? ' class="is-past"' : i.days <= 7 ? ' class="is-soon"' : ''}><button type="button" data-upcoming-project="${esc(i.id)}" data-upcoming-key="${esc(i.key)}"><span class="up-date"><time datetime="${i.dato}">${fmtDay(i.dato)}</time><small>${DeadlineEngine.relative(i.days)}</small></span><span class="up-text"><b>${esc(checklistTitle(i.title))}</b><small>${esc(i.project)}${i.tekst ? ' · ' + esc(i.tekst) : ''}${i.days < 0 && i.key !== 'vedtak' ? ' · ikke krysset av' : ''}</small></span></button></li>`).join('') + '</ol>' +
+    (items.length > UPCOMING_LIMIT ? `<button type="button" class="link upcoming-more" data-upcoming="toggle" aria-expanded="${upcomingAll}">${upcomingAll ? 'Vis færre' : `Vis alle ${items.length}`}</button>` : '');
+}
+function downloadCalendar() {
+  const items = DeadlineEngine.collect(D, P.liste, todayIso()).filter(i => i.days >= 0);
+  if (!items.length) { toast('Alle datoene har passert, så det er ingenting å legge i kalenderen.'); return; }
+  const url = URL.createObjectURL(new Blob([DeadlineEngine.toIcs(items)], { type: 'text/calendar' })), link = document.createElement('a');
+  link.href = url; link.download = `Arealplan datoer ${todayIso()}.ics`; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`${items.length === 1 ? '1 dato' : items.length + ' datoer'} er lastet ned. Åpne filen for å legge dem i kalenderen.`);
+}
+function openProject(id) {
+  const project = P.liste.find(p => p.id === id);
+  if (!project) return;
+  if (isClosed(project) || project.arkivert) { pdialog(id); return; }
+  psave(); popen(id); location.hash = 'veileder';
+  if (mobileLayout.matches) requestAnimationFrame(() => openMobilePage(1));
+}
 function renderProj() {
   if (!P) return;
   const q = $('#psok').value.trim().toLowerCase(), s = $('#psort').value;
@@ -114,16 +144,17 @@ function renderProj() {
   $('#view-projects').setAttribute('aria-pressed', !projectArchiveView);
   $('#view-archive').setAttribute('aria-pressed', projectArchiveView);
   $('#archive-completed').hidden = projectArchiveView || !P.liste.some(p => isClosed(p) && !p.arkivert);
-  const ny = '<button class="pcard pnew project-action-card" data-ny="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Opprett nytt prosjekt</span><small>Start et nytt planarbeid</small></button><button class="pcard pwizard project-action-card" type="button" data-wizard="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M15 5h4v4M5 9V5M3 7h4M9 19H5M7 17v4"/></svg><span>Nytt prosjekt med veiviser</span><small>Svar på fire korte spørsmål</small></button><button id="import-project" class="pcard pimport project-action-card" type="button" data-import="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>Importer prosjekt</span><small>Åpne en delt prosjektfil</small></button>';
-  $('#plist').innerHTML = (projectArchiveView ? '' : ny) + (list.length ? list.map(p => {
+  const ny = '<button class="pcard pnew project-action-card" data-ny="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Opprett nytt prosjekt</span><span class="short-label" aria-hidden="true">Nytt prosjekt</span><small>Start et nytt planarbeid</small></button><button class="pcard pwizard project-action-card" type="button" data-wizard="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M15 5h4v4M5 9V5M3 7h4M9 19H5M7 17v4"/></svg><span>Nytt prosjekt med veiviser</span><span class="short-label" aria-hidden="true">Veiviser</span><small>Svar på fire korte spørsmål</small></button><button id="import-project" class="pcard pimport project-action-card" type="button" data-import="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>Importer prosjekt</span><span class="short-label" aria-hidden="true">Importer</span><small>Åpne en delt prosjektfil</small></button>';
+  $('#plist').innerHTML = (projectArchiveView ? '' : visible.length ? `<div class="project-actions">${ny}</div>` : ny) + (list.length ? list.map(p => {
     const i = p.info || {}, pl = D.plantyper.find(x => x.id === p.plan), n = Object.keys(p.d || {}).length;
     const meta = [i.oppdragsgiver, i.kommune].filter(Boolean).map(esc).join(' · ');
     return `<article class="pcard${p.id === P.aktiv && !isClosed(p) ? ' on' : ''}" data-pid="${esc(p.id)}" data-project-status="${esc(i.status || '')}">` +
       `<span class="pc-top"><span>Prosjektnr: ${i.nr ? esc(i.nr) : 'Ikke angitt'}</span>${p.id === P.aktiv && !isClosed(p) ? '<span class="pc-akt">Aktiv</span>' : isClosed(p) ? '<span class="pc-inactive">Inaktiv</span>' : ''}</span>` +
       `${isClosed(p) || p.arkivert ? `<span class="pc-navn">${esc(p.navn)}</span>` : `<a class="pc-navn pc-title-link" href="#veileder" aria-label="Åpne ${esc(p.navn)} i veilederen">${esc(p.navn)}</a>`}${projectStamps(p, pl)}` +
       `<span class="pc-meta">${meta || 'Ingen oppdragsgiver registrert'}</span>` +
-      `${renderProjectStart(p)}${renderOutlook(outlooks.get(p.id))}<span class="pc-foot"><span>${n ? `${n} avkrysset` : 'Ingen avkrysninger'}</span><span>${p.endret ? 'Endret ' + fmtD(p.endret) : ''}</span></span><span class="pc-card-actions"><button type="button" data-card-action="edit" aria-label="Rediger ${esc(p.navn)}" title="Rediger prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" data-card-action="share" aria-label="Del ${esc(p.navn)}" title="Del prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 13v7h14v-7"/></svg></button></span></article>`;
+      `${renderProjectStart(p)}${renderOutlook(outlooks.get(p.id))}<span class="pc-foot"><span>${outlooks.get(p.id) ? `${outlooks.get(p.id).checked} av ${outlooks.get(p.id).total} punkter` : n ? `${n} avkrysset` : 'Ingen avkrysninger'}</span><span>${p.endret ? 'Endret ' + fmtD(p.endret) : ''}</span></span><span class="pc-card-actions"><button type="button" data-card-action="edit" aria-label="Rediger ${esc(p.navn)}" title="Rediger prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" data-card-action="share" aria-label="Del ${esc(p.navn)}" title="Del prosjekt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 13v7h14v-7"/></svg></button></span></article>`;
   }).join('') : `<p class="pempty">${q ? 'Ingen prosjekter samsvarer med søket.' : projectArchiveView ? 'Arkivet er tomt. Avsluttede prosjekter kan arkiveres fra prosjektvinduet eller med «Arkiver alle avsluttede».' : 'Du har ingen prosjekter her ennå. Opprett et prosjekt for å lagre scenario, avkrysninger og prosjektdetaljer.'}</p>`);
+  renderUpcoming();
   renderBackup();
   requestPersistentStorage();
 }
@@ -264,8 +295,16 @@ function initProj() {
     if (action?.dataset.cardAction === 'share') { shareProject(project.id); return; }
     if (action?.dataset.cardAction === 'edit' || isClosed(project) || project.arkivert) { pdialog(project.id); return; }
     e.preventDefault();
-    psave(); popen(project.id); location.hash = 'veileder';
-    if (mobileLayout.matches) requestAnimationFrame(() => openMobilePage(1));
+    openProject(project.id);
+  };
+  $('#upcoming').onclick = e => {
+    const act = e.target.closest('[data-upcoming]')?.dataset.upcoming;
+    if (act === 'ics') { downloadCalendar(); return; }
+    if (act === 'toggle') { upcomingAll = !upcomingAll; renderUpcoming(); $('#upcoming .upcoming-more')?.focus(); return; }
+    const row = e.target.closest('[data-upcoming-project]');
+    if (!row) return;
+    openProject(row.dataset.upcomingProject);
+    if (row.dataset.upcomingKey !== 'vedtak') showChecklistItem(row.dataset.upcomingKey);
   };
   $('#view-projects').onclick = () => { projectArchiveView = false; renderProj(); };
   $('#view-archive').onclick = () => { projectArchiveView = true; renderProj(); };

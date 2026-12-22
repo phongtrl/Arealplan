@@ -38,8 +38,14 @@ function init() {
   $('#eks').onchange = e => {
     if (e.target.value === '') return;
     const x = D.eks[Number(e.target.value)];
+    const before = { id: P.aktiv, plan: S.plan, akt: S.akt, sel: [...S.sel] };
     S.plan = x.plan; S.akt = x.akt; S.sel = new Set(x.sel);
     psave(1); mark(); render();
+    if (before.id) toast('Eksempelet erstattet valgene i prosjektet.', () => {
+      if (P.aktiv !== before.id) return;
+      S.plan = before.plan; S.akt = before.akt; S.sel = new Set(before.sel);
+      psave(1); mark(); render();
+    });
   };
   btns('#plan', D.plantyper.map(p => [p.id, `${p.navn}<small>${p.beskrivelse}</small>`]), 'plan');
   btns('#akt', D.aktorer.map(a => [a.id, a.navn]), 'akt');

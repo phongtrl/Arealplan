@@ -300,6 +300,68 @@ for (const width of [1400, 390]) {
   await p3.close();
 }
 
+// v1.14: flere vinduer, lagringsfeil, angre, kommende datoer og mobil.
+{
+  const seed = { aktiv: 'n1', liste: [
+    { id: 'n1', navn: 'Lia <b>', plan: 'detalj', akt: 'konsulent', sel: ['bolig'], d: {}, t: null, opprettet: '2026-12-01T10:00:00.000Z', endret: '2026-12-01T10:00:00.000Z', info: { status: 'Pågår' }, notes: { 'steg:Varsel om oppstart': { tekst: 'Send til naboer', dato: '2099-01-12' } } },
+    { id: 'n2', navn: 'Sentrum', plan: 'omr', akt: null, sel: [], d: {}, t: null, opprettet: '2026-12-01T10:00:00.000Z', endret: '2026-12-01T10:00:00.000Z', info: { status: 'Pågår', vedtak: '2099-06-01' } }] };
+  const make = async viewport => {
+    const c = await browser.newContext({ viewport, acceptDownloads: true });
+    await c.addInitScript(s => { localStorage.setItem('a101:veiviser-vist', '1'); if (!localStorage.getItem('a101:prosjekter')) localStorage.setItem('a101:prosjekter', s); }, JSON.stringify(seed));
+    return c;
+  };
+  const open = async (c, hash) => { const p = await c.newPage(); p.on('pageerror', e => problems.push(`v1.14: ${e.message}`)); await p.goto(base + hash); await p.evaluate(() => document.querySelector('#splash')?.remove()); await p.waitForTimeout(400); return p; };
+  const stored = p => p.evaluate(() => JSON.parse(localStorage.getItem('a101:prosjekter')));
+  const tick = (p, i) => p.evaluate(i => { const x = document.querySelectorAll('#out .ck')[i]; x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); }, i);
+  const c = await make({ width: 1400, height: 900 });
+  const w1 = await open(c, '#veileder'), w2 = await open(c, '#veileder');
+  await tick(w1, 0); await w2.waitForTimeout(250); await tick(w2, 3); await w1.waitForTimeout(250);
+  check(Object.keys((await stored(w1)).liste[0].d).length === 2 && await w1.locator('#out .ck:checked').count() === 2, 'To vinduer: avkryssinger fra begge beholdes og vises');
+  // Notat under skriving skal overleve endringer fra et annet vindu.
+  await w1.evaluate(() => document.querySelectorAll('#out .note-btn')[1].click());
+  await w1.locator('#out .note-editor textarea').fill('Under arbeid');
+  await tick(w2, 5); await w1.waitForTimeout(250);
+  check(await w1.locator('#out .note-editor textarea').inputValue() === 'Under arbeid', 'To vinduer: notat under skriving beholdes');
+  await w1.locator('[data-note-action="save"]').click(); await w1.waitForTimeout(100);
+  const both = (await stored(w1)).liste[0];
+  check(Object.keys(both.d).length === 3 && JSON.stringify(both.notes).includes('Under arbeid'), 'To vinduer: notat og avkryssing lagres sammen');
+  await w2.close();
+  // Angre
+  await w1.locator('#nullstill').click();
+  check(Object.keys((await stored(w1)).liste[0].d).length === 0, 'Nullstill fjerner avkryssingene');
+  await w1.locator('#toast button').click();
+  check(Object.keys((await stored(w1)).liste[0].d).length === 3, 'Nullstill kan angres');
+  await w1.locator('.next-done').click(); await w1.locator('#toast button').click();
+  check(Object.keys((await stored(w1)).liste[0].d).length === 3, 'Fullført steg kan angres');
+  // Kommende datoer
+  await w1.goto(base + '#prosjekter'); await w1.waitForTimeout(300);
+  check(await w1.locator('#upcoming li').count() === 2 && (await w1.locator('#upcoming').textContent()).includes('Lia <b>'), 'Kommende datoer fra begge prosjekter, med escapet navn');
+  await snap(w1, 'kommende-datoer');
+  const [ics] = await Promise.all([w1.waitForEvent('download'), w1.locator('[data-upcoming="ics"]').click()]);
+  check(fs.readFileSync(await ics.path(), 'utf8').includes('DTSTART;VALUE=DATE:20990112'), 'Kalenderfil lastes ned');
+  await w1.locator('#upcoming li button').first().click(); await w1.waitForTimeout(500);
+  check(await w1.locator('#out li[data-item="steg:Varsel om oppstart"]').isVisible() && w1.url().endsWith('#veileder'), 'Dato åpner punktet i veilederen');
+  // Søk i egne prosjekter
+  await w1.keyboard.press('/'); await w1.locator('#search-input').fill('sentrum');
+  await w1.locator('#search-results summary').first().click(); await w1.locator('[data-search-project]').first().click(); await w1.waitForTimeout(200);
+  check((await stored(w1)).aktiv === 'n2', 'Søk åpner eget prosjekt');
+  // Lagringsfeil
+  await w1.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await tick(w1, 0);
+  check(await w1.locator('#save-problem').isVisible(), 'Varsel når lagring feiler');
+  await snap(w1, 'lagringsfeil');
+  await w1.evaluate(() => { Storage.prototype.setItem = window.__set; }); await tick(w1, 1);
+  check(!await w1.locator('#save-problem').isVisible(), 'Varselet forsvinner når lagring virker igjen');
+  await c.close();
+  const m = await make({ width: 390, height: 844 });
+  const mp = await open(m, '#veileder');
+  check(await mp.locator('#show-advice').getAttribute('aria-pressed') === 'true' && (await mp.locator('#out').boundingBox()).x < 60, 'Mobil: aktivt prosjekt åpner veiledningen');
+  await snap(mp, 'mobil-veiledning');
+  await mp.goto(base + '#prosjekter'); await mp.waitForTimeout(300); check(await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobil: prosjektsiden flyter ikke over bredden'); await snap(mp, 'mobil-prosjekter');
+  await mp.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await mp.waitForTimeout(700); await snap(mp, 'mobil-prosjekter-mork');
+  await m.close();
+}
+
 // Mobil
 pg = await page('#veileder', 390);
 check(await pg.locator('#show-advice').isVisible(), 'Mobil viser fanene Prosjektvalg og Veiledning');

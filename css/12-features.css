@@ -114,3 +114,41 @@ i.tl-core{background:var(--ok)}
 .draft-list button:hover{border-color:var(--ok)}
 .draft-list span{font-size:.8rem;color:var(--muted)}
 @media print{.drafts{display:none}}
+
+/* Kommende datoer på prosjektsiden */
+.upcoming{margin:0 0 16px;padding:14px 18px 10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.upcoming-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:4px}
+.upcoming h3{margin:0;font:500 1rem/1.4 var(--heading)}
+.upcoming .link{margin:0}
+.upcoming ol{list-style:none;margin:0;padding:0}
+.upcoming li{margin:0}
+.upcoming li+li{border-top:1px solid var(--line)}
+.upcoming li button{display:grid;grid-template-columns:118px 1fr;gap:4px 16px;width:100%;padding:9px 0;text-align:left;font-weight:400;background:none;border:0;border-radius:0;color:var(--ink);cursor:pointer}
+.upcoming li button:hover{background:none;box-shadow:none}
+.upcoming li button:hover b{text-decoration:underline;text-underline-offset:3px}
+.up-date,.up-text{display:flex;flex-direction:column;min-width:0;font-size:.86rem;line-height:1.45}
+.up-date{font-variant-numeric:tabular-nums}
+.up-text b{font-weight:500}
+.up-text small{overflow-wrap:anywhere}
+.upcoming small{font-size:.77rem;color:var(--muted)}
+.upcoming .is-soon .up-date small{color:var(--ink);font-weight:500}
+.upcoming .is-past .up-date small{color:var(--danger)}
+.upcoming-more{padding:8px 0}
+.next-date{font-size:.88rem}
+.next-date .link{margin:0;font-size:inherit}
+
+/* Når det finnes prosjekter, er de viktigst. Opprett og importer blir en smal rad. */
+.short-label{display:none}
+.project-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.project-actions .project-action-card{position:relative;flex-direction:row;flex:0 1 auto;min-height:44px;gap:8px;padding:8px 16px;font-size:.85rem;border-style:solid}
+.project-actions .project-action-card svg{width:18px;height:18px}
+.project-actions .project-action-card small{display:none}
+.project-actions .pnew{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.project-actions .pnew:hover{background:var(--ink);color:var(--card);opacity:.88}
+@media(max-width:44rem){.ptools,.ptools input{width:100%}.project-actions{flex-wrap:nowrap;gap:6px}.project-actions .project-action-card{flex:1 1 auto;gap:6px;padding:8px 10px;font-size:.82rem;white-space:nowrap}.project-actions .project-action-card span:not(.short-label){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.project-actions .project-action-card .short-label{display:inline}}
+
+/* Lagring feiler: vises til det virker igjen */
+#save-problem{position:fixed;z-index:60;top:68px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(100vw - 32px));padding:12px 16px;font-size:.88rem;line-height:1.5;background:var(--warn-bg);color:var(--ink);border:1px solid var(--danger);border-radius:var(--radius);box-shadow:0 10px 24px -14px var(--shadow)}
+#save-problem[hidden]{display:none}
+#save-problem button{padding:0;margin-left:6px;font:500 .88rem/1.5 var(--sans);background:none;border:0;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
+@media print{.upcoming,#save-problem{display:none}}

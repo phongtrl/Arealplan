@@ -7,8 +7,8 @@ og en service worker (`sw.js`) gjør appen tilgjengelig uten nett. Alt lagres lo
 
 ```
 data/        Fagdata (hva appen vet)          plan-data.js, guides.js
-js/engine/   Regler (hva appen anbefaler)     advice.js, team.js, schedule.js, outlook.js, search.js, drafts.js   ren logikk, testes i Node
-js/state/    Tilstand og lagring              store.js, project-schema.js, project-file.js, notes.js, share-link.js, backup.js
+js/engine/   Regler (hva appen anbefaler)     advice.js, team.js, schedule.js, outlook.js, search.js, drafts.js, deadlines.js   ren logikk, testes i Node
+js/state/    Tilstand og lagring              store.js, project-schema.js, project-file.js, notes.js, share-link.js, backup.js, sync.js
 js/economy/  Prosjektøkonomi                  economy-model.js (ren), economy-ui.js
 js/views/    Sider og paneler (DOM)           scenario-panel.js, advice.js, projects.js, knowledge.js, versions.js, search.js, onboarding.js
 js/shell/    Rammen rundt sidene              theme, nav, router, splash, install, layout, app-updates

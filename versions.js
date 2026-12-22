@@ -1,6 +1,23 @@
 // Nyeste versjon først. Appversjon og fagdataversjon vedlikeholdes separat.
 window.APP_RELEASES = [
   {
+    version: '1.14.0',
+    title: 'Kommende datoer og tryggere lagring',
+    description: 'Datoene du setter på sjekklisten samles på ett sted, og appen passer bedre på det du har lagret.',
+    changes: [
+      'Mine prosjekter viser kommende datoer fra alle åpne prosjekter: datoer på sjekklistepunkter og ønsket vedtak. Trykk på en dato for å gå rett til punktet.',
+      'Last ned datoene som en kalenderfil og åpne den i Outlook, Google Kalender eller Apple Kalender.',
+      'Neste steg i veilederen viser også nærmeste dato i prosjektet.',
+      'Har du appen åpen i flere vinduer, tar de nå inn endringer fra hverandre. Tidligere kunne det ene vinduet skrive over avkryssinger fra det andre.',
+      'Appen sier fra hvis endringene ikke kan lagres i nettleseren.',
+      'Du kan angre når du nullstiller avkryssinger, merker et steg som fullført eller fyller ut et prosjekt med et eksempel.',
+      'På mobil åpnes veiledningen med en gang når du har et aktivt prosjekt eller åpner en delt lenke.',
+      'Prosjektene dine står øverst i Mine prosjekter, og kortene viser hvor mange punkter som er fullført.',
+      'Søket finner også egne prosjekter og notater.',
+      'Overskriftene i veiledningen har nå samme skrift på alle enheter.'
+    ]
+  },
+  {
     version: '1.13.3',
     title: 'Roligere topplinje',
     description: 'Søk og bytte mellom lys og mørk modus er nå rene ikoner på samme linje.',
