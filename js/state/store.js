@@ -9,7 +9,10 @@ const nytt = navn => { const n = new Date().toISOString(); return { id: nyId(), 
 const cur = () => P.liste.find(x => x.id === P.aktiv) || null;
 const isClosed = project => project?.info?.status === 'Avsluttet';
 function pload() {
-  try { P = JSON.parse(localStorage.getItem(PK)); } catch (e) { P = null; }
+  let raw = null;
+  try { raw = localStorage.getItem(PK); P = JSON.parse(raw); } catch (e) { P = null; }
+  // Uleselige data tas vare på før en tom liste lagres over dem.
+  if (raw && raw !== 'null' && !Array.isArray(P?.liste)) { try { localStorage.setItem(PK + ':uleselig', raw); } catch (e) {} }
   if (!P || !Array.isArray(P.liste)) P = { aktiv: null, liste: [] };
   // Fjerner det tidligere autogenererte standardprosjektet
   P.liste = P.liste.filter(p => !(p.navn === 'Mitt prosjekt' && !p.info));
@@ -23,6 +26,7 @@ function psave(touch) {
     if (Object.keys(ST.n || {}).length) c.notes = ST.n; else delete c.notes;
     if (touch) c.endret = new Date().toISOString();
   }
-  try { localStorage.setItem(PK, JSON.stringify(P)); } catch (e) {}
+  try { localStorage.setItem(PK, JSON.stringify(P)); showSaveProblem(''); }
+  catch (e) { showSaveProblem('Endringene blir ikke lagret i nettleseren. Last ned en sikkerhetskopi før du lukker appen.'); }
 }
 const projectTitle = project => [project.info?.nr, project.navn].filter(Boolean).join(' – ');

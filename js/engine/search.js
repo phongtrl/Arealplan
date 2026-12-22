@@ -18,13 +18,21 @@
     return out;
   }
 
+  // Egne prosjekter: navn, opplysninger og notater. Bygges på nytt hver gang søket åpnes.
+  function projectEntries(projects) {
+    return projects.map(p => {
+      const parts = [...Object.values(p.info || {}), ...Object.values(p.notes || {}).map(n => n.tekst)].filter(v => typeof v === 'string');
+      return { kind: 'prosjekt', title: p.navn, where: 'Mitt prosjekt', text: parts.filter(Boolean).join(' · '), target: { project: p.id }, hay: norm([p.navn, ...parts].join(' ')), t: norm(p.navn) };
+    });
+  }
+
   // Alle ord i søket må finnes. Treff i tittelen rangeres først.
   function search(index, query, limit = 12) {
     const words = norm(query).split(' ').filter(w => w.length > 0);
     if (!words.length) return [];
     return index
       .filter(e => words.every(w => e.hay.includes(w)))
-      .map(e => ({ e, score: (e.t === norm(query) ? 100 : 0) + (e.t.startsWith(words[0]) ? 20 : 0) + words.filter(w => e.t.includes(w)).length * 10 + (e.kind === 'guide' ? 3 : 0) }))
+      .map(e => ({ e, score: (e.t === norm(query) ? 100 : 0) + (e.t.startsWith(words[0]) ? 20 : 0) + words.filter(w => e.t.includes(w)).length * 10 + (e.kind === 'guide' ? 3 : e.kind === 'prosjekt' ? 15 : 0) }))
       .sort((a, b) => b.score - a.score || a.e.title.localeCompare(b.e.title, 'nb'))
       .slice(0, limit)
       .map(({ e }) => ({ ...e, snippet: snippet(e.text, words[0]) }));
@@ -39,5 +47,5 @@
     return (start > 0 ? '… ' : '') + s + (start + size < text.length ? ' …' : '');
   }
 
-  root.SearchEngine = { buildIndex, search, snippet };
+  root.SearchEngine = { buildIndex, projectEntries, search, snippet };
 })(typeof window !== 'undefined' ? window : globalThis);
